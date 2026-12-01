@@ -9,6 +9,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   OPEN_BIBLES_PACK_SOURCES,
   openBiblesBlobUrl,
@@ -165,9 +166,9 @@ async function build(locale) {
 
   const output = Buffer.from(JSON.stringify(pack));
   const outputHash = sha256(output);
-  const outDir = new URL('../dist/bible-packs/', import.meta.url);
+  const outDir = fileURLToPath(new URL('../dist/bible-packs/', import.meta.url));
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
-  const outPath = join(outDir.pathname, `${locale}.json`);
+  const outPath = join(outDir, `${locale}.json`);
   writeFileSync(outPath, output);
   writeFileSync(`${outPath}.sha256`, `${outputHash}  ${locale}.json\n`);
   console.log(`[${locale}] ${books.length} books · ${verseCount} verses · ${output.length} bytes · sha256 ${outputHash}`);

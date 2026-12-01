@@ -4,6 +4,16 @@ on:
   push:
     branches:
       - claude/bible-app-monetization-design-n3uiqr
+    paths:
+      - 'scripts/build-global-bible-release.mjs'
+      - 'scripts/build-ebible-pack.mjs'
+      - 'scripts/build-crosswire-pack.mjs'
+      - 'scripts/build-openbibles-pack.mjs'
+      - 'scripts/ebible-pack-sources.mjs'
+      - 'scripts/crosswire-pack-sources.mjs'
+      - 'scripts/openbibles-pack-sources.mjs'
+      - 'src/data/bible-books.json'
+      - '.github/workflows/build-global-bible-release.yml'
   workflow_dispatch:
     inputs:
       version:
