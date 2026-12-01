@@ -92,3 +92,18 @@ export const journalStorage: StateStorage = Platform.OS === 'web' ? safePersistS
     await AsyncStorage.removeItem(name);
   }),
 };
+
+/**
+ * Explicit user-initiated wipe ("Delete local data"): clears any unreadable
+ * guard, deletes both the encrypted payload and the SecureStore key so the
+ * device returns to a clean slate rather than failing on stale ciphertext.
+ */
+export async function clearJournalStorageForReset(): Promise<void> {
+  await enqueue(async () => {
+    clearUnreadableStorage(JOURNAL_KEY);
+    await AsyncStorage.removeItem(JOURNAL_KEY);
+    if (Platform.OS !== 'web') {
+      await SecureStore.deleteItemAsync(SECRET_KEY);
+    }
+  });
+}

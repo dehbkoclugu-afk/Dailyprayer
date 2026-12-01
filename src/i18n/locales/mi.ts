@@ -239,4 +239,5 @@ export default {
   'scriptureSource.openLicense': "Whakatuwhera raihana",
   'scriptureSource.rightsUnavailable': "Kei te pānui pūtake te tūnga motika.",
   'scriptureSource.linkError': "Kāore i taea te whakatuwhera i te hono. Ngana anō.",
+  'profile.adMeasurement': 'Inenga pānui',
 } as const;

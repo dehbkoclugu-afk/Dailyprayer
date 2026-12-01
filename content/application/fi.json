@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Minkä toivot kasvavan sinussa?",
       "subtitle": "Valitse kaikki sopivat vaihtoehdot.",
-      "affirmation": "Et ole yksin – 73 % jäsenistä liittyi juuri samasta syystä.",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "Mikä on painanut mieltäsi viime aikoina?",
       "subtitle": "Vastauksesi pysyy yksityisenä. Se auttaa muokkaamaan suunnitelmaasi.",
-      "affirmation": "Kiitos luottamuksestasi. Raamattu kohtaa ihmisen juuri tässä.",
       "options": [
         {
           "value": "anxiety",

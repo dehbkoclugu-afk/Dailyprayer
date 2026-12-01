@@ -9,56 +9,102 @@ import { radius, spacing } from '@/theme/tokens';
 import { PRIVACY_POLICY, TERMS_OF_SERVICE } from '@/data/legal';
 import { TopAppBar } from '@/components/TopAppBar';
 
+type Block =
+  | { kind: 'h1' | 'h2' | 'meta' | 'bullet' | 'paragraph'; text: string }
+  | { kind: 'spacer' };
+
+function parseLegalBlocks(source: string): Block[] {
+  const lines = source.trim().split(/\r?\n/);
+  const blocks: Block[] = [];
+  let paragraph: string[] = [];
+
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      blocks.push({ kind: 'paragraph', text: paragraph.join(' ') });
+      paragraph = [];
+    }
+  };
+
+  for (const line of lines) {
+    const value = line.trim();
+    if (!value) {
+      flushParagraph();
+      if (blocks[blocks.length - 1]?.kind !== 'spacer') blocks.push({ kind: 'spacer' });
+      continue;
+    }
+    if (value.startsWith('## ')) {
+      flushParagraph();
+      blocks.push({ kind: 'h2', text: value.slice(3) });
+    } else if (value.startsWith('# ')) {
+      flushParagraph();
+      blocks.push({ kind: 'h1', text: value.slice(2) });
+    } else if (value.startsWith('_') && value.endsWith('_')) {
+      flushParagraph();
+      blocks.push({ kind: 'meta', text: value.slice(1, -1) });
+    } else if (value.startsWith('- ')) {
+      flushParagraph();
+      blocks.push({ kind: 'bullet', text: value.slice(2) });
+    } else if (blocks[blocks.length - 1]?.kind === 'bullet' && /^\s+\S/.test(line)) {
+      const prev = blocks[blocks.length - 1] as { kind: 'bullet'; text: string };
+      prev.text += ` ${value}`;
+    } else {
+      paragraph.push(value);
+    }
+  }
+  flushParagraph();
+  return blocks;
+}
+
 /**
  * Minimal Markdown renderer for our own controlled legal copy (headings, bold,
  * list items, paragraphs). Not a general-purpose parser — just what legal.ts uses.
  */
 function Markdown({ source }: { source: string }) {
   const t = useTheme();
-  const blocks = source.trim().split('\n');
+  const blocks = parseLegalBlocks(source);
   return (
     <View>
-      {blocks.map((line, i) => {
+      {blocks.map((block, i) => {
         const key = `${i}`;
-        if (line.startsWith('## ')) {
+        if (block.kind === 'h2') {
           return (
             <Text
               key={key}
               accessibilityRole="header"
               style={{ ...ty.bodyLargeStrong, color: t.ink, marginTop: spacing.xl, marginBottom: spacing.sm }}
             >
-              {line.slice(3)}
+              {block.text}
             </Text>
           );
         }
-        if (line.startsWith('# ')) {
+        if (block.kind === 'h1') {
           return (
             <Text key={key} accessibilityRole="header" style={{ ...ty.title, color: t.ink, marginBottom: spacing.sm }}>
-              {line.slice(2)}
+              {block.text}
             </Text>
           );
         }
-        if (line.startsWith('_') && line.endsWith('_')) {
+        if (block.kind === 'meta') {
           return (
             <Text key={key} style={{ ...ty.captionRegular, color: t.inkFaint, marginBottom: spacing.md }}>
-              {line.slice(1, -1)}
+              {block.text}
             </Text>
           );
         }
-        if (line.startsWith('- ')) {
+        if (block.kind === 'bullet') {
           return (
             <View key={key} style={{ flexDirection: 'row', gap: spacing.sm, marginBottom: 6 }}>
               <Text style={{ ...ty.secondary, color: t.gold }}>•</Text>
               <Text style={{ ...ty.secondaryComfortable, color: t.ink, flex: 1 }}>
-                {renderInline(line.slice(2))}
+                {renderInline(block.text)}
               </Text>
             </View>
           );
         }
-        if (line.trim() === '') return <View key={key} style={{ height: spacing.sm }} />;
+        if (block.kind === 'spacer') return <View key={key} style={{ height: spacing.sm }} />;
         return (
           <Text key={key} style={{ ...ty.secondaryComfortable, color: t.ink, marginBottom: 6 }}>
-            {renderInline(line)}
+            {renderInline(block.text)}
           </Text>
         );
       })}

@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Відкрити ліцензію",
   'scriptureSource.rightsUnavailable': "Статус прав наведено у відомостях про джерело.",
   'scriptureSource.linkError': "Не вдалося відкрити посилання. Спробуйте ще раз.",
+  'profile.adMeasurement': 'Вимірювання реклами',
 } as const;

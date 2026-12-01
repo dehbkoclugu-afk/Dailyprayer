@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Открыть лицензию",
   'scriptureSource.rightsUnavailable': "Статус прав указан в сведениях об источнике.",
   'scriptureSource.linkError': "Не удалось открыть ссылку. Попробуйте снова.",
+  'profile.adMeasurement': 'Измерение рекламы',
 } as const;

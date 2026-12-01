@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Avaa lisenssi",
   'scriptureSource.rightsUnavailable': "Oikeuksien tila on lähdeilmoituksessa.",
   'scriptureSource.linkError': "Linkkiä ei voitu avata. Yritä uudelleen.",
+  'profile.adMeasurement': 'Mainosten mittaus',
 } as const;

@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Ce speri să crească în tine?",
       "subtitle": "Alege toate variantele potrivite.",
-      "affirmation": "Ești într-o companie bună — 73% dintre membri s-au alăturat din același motiv.",
       "options": [
         {
           "value": "habit",

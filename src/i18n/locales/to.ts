@@ -239,4 +239,5 @@ export default {
   'scriptureSource.openLicense': "Fakaava ʻa e laiseni",
   'scriptureSource.rightsUnavailable': "ʻOku ʻi he fanongonongo matavai ʻa e tuʻunga totonu.",
   'scriptureSource.linkError': "Naʻe ʻikai lava ke fakaava ʻa e fehokotaki. Toe feinga.",
+  'profile.adMeasurement': 'Fua ʻo e tuʻuakí',
 } as const;

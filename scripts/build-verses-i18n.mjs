@@ -9,10 +9,11 @@
  *   node scripts/build-verses-i18n.mjs
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { CURATED } from './curated-refs.mjs';
 
 const LOCALES = ['tr', 'en', 'es', 'pt', 'fr', 'de'];
-const DIR = new URL('../src/data/', import.meta.url).pathname;
+const DIR = fileURLToPath(new URL('../src/data/', import.meta.url));
 
 // English book name (as written in the curated list) -> canonical USFX code.
 const CODE = {
@@ -68,9 +69,12 @@ function parseRef(ref) {
 // (sometimes 1-2), so their verse numbers run ahead of the English (WEB/KJV)
 // numbering used by the curated list. Shift by the per-chapter difference.
 const SUPERSCRIPTION_NUMBERED = new Set(['de', 'fr']);
+const PSALM_OFFSET_OVERRIDES = { fr: { 30: 1 } };
 const lastVerse = (entries) => Math.max(...entries.map((e) => e[1]));
 function psalmOffset(locale, code, chapter) {
   if (code !== 'PSA' || !SUPERSCRIPTION_NUMBERED.has(locale)) return 0;
+  const override = PSALM_OFFSET_OVERRIDES[locale]?.[chapter];
+  if (override !== undefined) return override;
   const src = bibles[locale][code]?.[chapter];
   const en = bibles.en[code]?.[chapter];
   if (!src || !en) return 0;
@@ -80,6 +84,8 @@ function psalmOffset(locale, code, chapter) {
 const SUPERSCRIPTION = {
   de: /^(?:Ein(?:e)?\s+(?:Psalm|Psalmlied|Lied|Dankpsalm|Gebet|Unterweisung|güldenes Kleinod)[^.]*\.\s+)+/,
   fr: /^(?:(?:Au maître-chantre|Psaume|Cantique|Prière|Maskil|Hymne)[^.]*\.\s+)+/,
+  es: /^(?:(?:Al Músico principal:[^.]*\.\s+)|(?:Salmo(?:\s+de\s+David|\s+de\s+alabanza|:\s*Canción[^.]*)\.\s+)|(?:Cántico gradual\.\s+))+/,
+  tr: /^(?:(?:Müzik şefi[^\n]*?(?:mezmu\w+|ezgisi|İlahi)(?:\s*-\s*İlahi)?\s+)|(?:David’in mezmuru\s+)|(?:Şükran Mezmuru\s+)|(?:Hagga ilahisi\s+)|(?:Mezmur - Şabat Günü için ilahi\s+))+/,
 };
 
 function verseText(locale, code, chapter, rawV1, rawV2) {

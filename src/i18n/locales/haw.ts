@@ -239,4 +239,5 @@ export default {
   'scriptureSource.openLicense': "Wehe i ka laikini",
   'scriptureSource.rightsUnavailable': "Aia ke kūlana kuleana ma ka ʻike kumu.",
   'scriptureSource.linkError': "ʻAʻole hiki ke wehe i ka loulou. E hoʻāʻo hou.",
+  'profile.adMeasurement': 'Ana hoʻolaha',
 } as const;

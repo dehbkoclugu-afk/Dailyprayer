@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Hvad håber du vil vokse i dig?",
       "subtitle": "Vælg alle relevante muligheder.",
-      "affirmation": "Du er i godt selskab – 73 % af medlemmerne kom af præcis samme grund.",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "Hvad tynger dig for tiden?",
       "subtitle": "Dit svar forbliver privat. Det former din plan.",
-      "affirmation": "Tak, fordi du viser os den tillid. Skriften møder mennesker netop her.",
       "options": [
         {
           "value": "anxiety",

@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Co ma wzrastać w Twoim wnętrzu?",
       "subtitle": "Wybierz wszystkie pasujące odpowiedzi.",
-      "affirmation": "Jesteś w dobrym gronie – 73% członków dołączyło dokładnie z tego samego powodu.",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "Co ostatnio najbardziej Ci ciąży?",
       "subtitle": "Twoja odpowiedź pozostanie prywatna i pomoże ułożyć plan.",
-      "affirmation": "Dziękujemy za zaufanie. Słowo Boże spotyka człowieka właśnie w tym miejscu.",
       "options": [
         {
           "value": "anxiety",

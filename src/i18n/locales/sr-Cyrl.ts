@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Отвори лиценцу",
   'scriptureSource.rightsUnavailable': "Статус права је наведен у обавештењу извора.",
   'scriptureSource.linkError': "Везу није могуће отворити. Покушајте поново.",
+  'profile.adMeasurement': 'Мерење огласа',
 } as const;

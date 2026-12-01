@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Mit szeretnél növekedni látni magadban?",
       "subtitle": "Válaszd ki az összes rád illő lehetőséget.",
-      "affirmation": "Jó társaságban vagy — a tagok 73%-a ugyanezért csatlakozott.",
       "options": [
         {
           "value": "habit",

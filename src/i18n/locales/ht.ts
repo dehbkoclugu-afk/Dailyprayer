@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Louvri lisans lan",
   'scriptureSource.rightsUnavailable': "Estati dwa yo disponib nan avi sous la.",
   'scriptureSource.linkError': "Lyen an pa t kapab louvri. Eseye ankò.",
+  'profile.adMeasurement': 'Mezi piblisite',
 } as const;

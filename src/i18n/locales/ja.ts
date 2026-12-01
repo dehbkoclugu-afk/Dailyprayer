@@ -31,4 +31,5 @@ export default {
   'scriptureSource.openLicense': "ライセンスを開く",
   'scriptureSource.rightsUnavailable': "権利状況は出典情報に記載されています。",
   'scriptureSource.linkError': "リンクを開けませんでした。もう一度お試しください。",
+  'profile.adMeasurement': '広告の測定',
 } as const;

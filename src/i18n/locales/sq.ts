@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Hap licencën",
   'scriptureSource.rightsUnavailable': "Statusi i të drejtave gjendet te njoftimi i burimit.",
   'scriptureSource.linkError': "Lidhja nuk mund të hapej. Provo përsëri.",
+  'profile.adMeasurement': 'Matja e reklamave',
 } as const;

@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "İçinde neyin büyümesini istiyorsun?",
       "subtitle": "Uygun olanların hepsini seç.",
-      "affirmation": "İyi bir topluluktasın — üyelerin %73’ü tam da aynı sebeple katıldı.",
       "options": [
         {
           "value": "habit",

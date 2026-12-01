@@ -20,7 +20,6 @@
       "key": "goals",
       "question": "Bạn mong điều gì lớn lên trong lòng mình?",
       "subtitle": "Chọn tất cả những điều phù hợp.",
-      "affirmation": "Bạn không hề đơn độc — 73% thành viên cũng tham gia vì lý do này.",
       "options": [
         { "value": "habit", "label": "Thói quen cầu nguyện mỗi ngày" },
         { "value": "closer", "label": "Cảm thấy gần Chúa hơn" },
@@ -34,7 +33,6 @@
       "key": "struggles",
       "question": "Gần đây điều gì đang đè nặng lòng bạn?",
       "subtitle": "Câu trả lời của bạn được giữ riêng tư và giúp định hình kế hoạch.",
-      "affirmation": "Cảm ơn bạn đã tin tưởng chia sẻ. Lời Chúa luôn gặp chúng ta ngay tại nơi này.",
       "options": [
         { "value": "anxiety", "label": "Lo âu hoặc bất an" },
         { "value": "loneliness", "label": "Cô đơn" },

@@ -239,4 +239,5 @@ export default {
   'scriptureSource.openLicense': "လိုင်စင်ကို ဖွင့်ရန်",
   'scriptureSource.rightsUnavailable': "အခွင့်အရေးအခြေအနေကို ရင်းမြစ်အသိပေးချက်တွင် ကြည့်နိုင်သည်။",
   'scriptureSource.linkError': "လင့်ခ်ကို ဖွင့်မရပါ။ ထပ်မံကြိုးစားပါ။",
+  'profile.adMeasurement': 'ကြော်ငြာတိုင်းတာမှု',
 } as const;

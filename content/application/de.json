@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Was soll in dir wachsen?",
       "subtitle": "Wähle alles Zutreffende.",
-      "affirmation": "Du bist in guter Gesellschaft — 73 % der Mitglieder sind aus demselben Grund beigetreten.",
       "options": [
         {
           "value": "habit",

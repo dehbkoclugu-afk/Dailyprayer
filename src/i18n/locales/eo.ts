@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Malfermi permesilon",
   'scriptureSource.rightsUnavailable': "La rajta stato troviĝas en la fonta avizo.",
   'scriptureSource.linkError': "La ligilo ne povis malfermiĝi. Provu denove.",
+  'profile.adMeasurement': 'Mezuro de reklamoj',
 } as const;

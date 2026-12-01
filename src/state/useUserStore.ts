@@ -21,11 +21,14 @@ interface UserState {
   language: AppLocale | 'system';
   /** Scripture language is independent from the app UI language. */
   scriptureLocale: GlobalLocaleTag | 'system';
+  /** `null` = follow regional default (off in EEA/UK/CH, on elsewhere). */
+  adMeasurementEnabled: boolean | null;
   quiz: QuizAnswers;
   setOnboarded: (v: boolean) => void;
   setThemePreference: (t: ThemeName | 'system') => void;
   setLanguage: (l: AppLocale | 'system') => void;
   setScriptureLocale: (l: GlobalLocaleTag | 'system') => void;
+  setAdMeasurementEnabled: (enabled: boolean) => void;
   setQuiz: (patch: Partial<QuizAnswers>) => void;
   reset: () => void;
 }
@@ -46,11 +49,13 @@ export const useUserStore = create<UserState>()(
       themePreference: 'system',
       language: 'system',
       scriptureLocale: 'system',
+      adMeasurementEnabled: null,
       quiz: emptyQuiz,
       setOnboarded: (v) => set({ onboarded: v }),
       setThemePreference: (t) => set({ themePreference: t }),
       setLanguage: (l) => set({ language: l }),
       setScriptureLocale: (l) => set({ scriptureLocale: l }),
+      setAdMeasurementEnabled: (adMeasurementEnabled) => set({ adMeasurementEnabled }),
       setQuiz: (patch) => set((s) => ({ quiz: { ...s.quiz, ...patch } })),
       reset: () => set({ onboarded: false, quiz: emptyQuiz }),
     }),

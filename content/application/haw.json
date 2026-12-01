@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "He aha kou manaʻolana e ulu ana i loko ou?",
       "subtitle": "E koho i nā mea a pau e pili ana.",
-      "affirmation": "He hui maikaʻi ʻoe, 73% o nā lālā i hui pū ʻia no ke kumu like.",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "He aha ke kaumaha iā ʻoe i kēia mau lā?",
       "subtitle": "Noho kaʻawale kāu pane. Hoʻolālā ia i kāu hoʻolālā.",
-      "affirmation": "Mahalo iā ʻoe no ka hilinaʻi ʻana iā mākou. Ua hui pono ka Palapala Hemolele me na kanaka maanei.",
       "options": [
         {
           "value": "anxiety",

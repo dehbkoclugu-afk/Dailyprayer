@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Screen } from '@/components/Screen';
 import { useTheme } from '@/hooks/useTheme';
 import { type as ty } from '@/theme/typography';
@@ -16,6 +16,7 @@ import {
 import {
   BUNDLED_SCRIPTURE_LOCALES,
   isBundledScriptureLocale,
+  isGatedScriptureLocale,
   resolveSystemScriptureLocale,
   useScriptureLocale,
 } from '@/i18n/scripture';
@@ -34,7 +35,7 @@ import type { BiblePackRelease } from '@/data/biblePack';
 
 const candidates = new Set<string>(RELEASE_CANDIDATE_SCRIPTURE_LOCALE_TAGS);
 const languages = GLOBAL_LANGUAGE_CATALOG.filter(
-  (item) => candidates.has(item.tag) || item.tag === 'tr',
+  (item) => (candidates.has(item.tag) || item.tag === 'tr') && !isGatedScriptureLocale(item.tag),
 );
 
 export default function ScriptureLanguage() {

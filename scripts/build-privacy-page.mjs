@@ -13,14 +13,18 @@ function render(markdown) {
   const lines = markdown.trim().split(/\r?\n/);
   const html = [];
   let paragraph = [];
-  let list = false;
+  let listItems = [];
   const flushParagraph = () => {
     if (paragraph.length) html.push(`<p>${inline(paragraph.join(' '))}</p>`);
     paragraph = [];
   };
   const closeList = () => {
-    if (list) html.push('</ul>');
-    list = false;
+    if (listItems.length) {
+      html.push('<ul>');
+      for (const item of listItems) html.push(`<li>${inline(item)}</li>`);
+      html.push('</ul>');
+    }
+    listItems = [];
   };
   for (const line of lines) {
     const value = line.trim();
@@ -31,8 +35,9 @@ function render(markdown) {
       flushParagraph(); closeList(); html.push(`<h2>${inline(value.slice(3))}</h2>`);
     } else if (value.startsWith('- ')) {
       flushParagraph();
-      if (!list) { html.push('<ul>'); list = true; }
-      html.push(`<li>${inline(value.slice(2))}</li>`);
+      listItems.push(value.slice(2));
+    } else if (listItems.length && /^ {2,}\S/.test(line)) {
+      listItems[listItems.length - 1] += ` ${value}`;
     } else {
       closeList(); paragraph.push(value);
     }
@@ -73,8 +78,10 @@ ${render(PRIVACY_POLICY).split('\n').map((line) => `    ${line}`).join('\n')}
 
 const target = resolve('docs/privacy/index.html');
 if (process.argv.includes('--check')) {
-  const current = await readFile(target, 'utf8');
-  if (current !== page) throw new Error('Hosted privacy policy differs from src/data/legal.ts; run npm run privacy:build');
+  const current = (await readFile(target, 'utf8')).replace(/\r\n/g, '\n');
+  if (current !== page.replace(/\r\n/g, '\n')) {
+    throw new Error('Hosted privacy policy differs from src/data/legal.ts; run npm run privacy:build');
+  }
 } else {
   await writeFile(target, page);
 }

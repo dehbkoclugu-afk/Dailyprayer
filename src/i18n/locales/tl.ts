@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Buksan ang lisensya",
   'scriptureSource.rightsUnavailable': "Makikita ang katayuan ng mga karapatan sa paunawa ng pinagmulan.",
   'scriptureSource.linkError': "Hindi mabuksan ang link. Subukan muli.",
+  'profile.adMeasurement': 'Pagsukat ng ad',
 } as const;

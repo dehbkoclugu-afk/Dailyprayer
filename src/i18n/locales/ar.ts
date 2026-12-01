@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "فتح الترخيص",
   'scriptureSource.rightsUnavailable': "حالة الحقوق متاحة في إشعار المصدر.",
   'scriptureSource.linkError': "تعذّر فتح الرابط. حاول مرة أخرى.",
+  'profile.adMeasurement': 'قياس الإعلانات',
 } as const;

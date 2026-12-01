@@ -30,10 +30,12 @@ what the app does and does not do with your information.
 ## Journal security and backups
 On Android and iOS, journal entries and prayer requests are encrypted on your
 device. The encryption key is kept in your device's secure store. Android app
-backup is disabled. There is no journal export or account recovery, so
+backup is disabled. There is no cloud backup or account recovery, so
 uninstalling the app, changing devices, or losing the key may permanently remove
-access to these entries. Other locally stored information is not covered by this
-additional journal encryption. There is no separate in-app biometric lock.
+access to encrypted entries unless you manually export a copy from Profile >
+Export my data (exported JSON files are unencrypted and remain under your
+control). Other locally stored information is not covered by this additional
+journal encryption. There is no separate in-app biometric lock.
 
 ## Information stored on your device
 The following is saved locally on your device and is not transmitted to us:
@@ -74,10 +76,12 @@ installs to our ads and to show our ads to people likely to be interested.
 
 Selaora does not send Meta your journal, prayer requests, name, onboarding
 answers, highlights, or what you read. You do not need a Facebook account, and
-Selaora does not use Facebook Login. You can limit this at any time: on Android,
-delete or reset your advertising ID in Settings > Privacy > Ads; on iOS, the
-advertising ID is shared only if you allow tracking. See Meta's privacy policy
-at facebook.com/privacy/policy.
+Selaora does not use Facebook Login. In the EEA, UK, and Switzerland, this
+measurement is off by default unless you enable it. You can turn it off or on
+at any time in Profile > Ad measurement, or limit tracking in device settings:
+on Android, delete or reset your advertising ID in Settings > Privacy > Ads; on
+iOS, the advertising ID is shared only if you allow tracking. See Meta's privacy
+policy at facebook.com/privacy/policy.
 
 ## Downloads and network requests
 Selaora works offline. It connects to the internet only to:

@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Otwórz licencję",
   'scriptureSource.rightsUnavailable': "Status praw jest podany w informacji o źródle.",
   'scriptureSource.linkError': "Nie udało się otworzyć linku. Spróbuj ponownie.",
+  'profile.adMeasurement': 'Pomiar reklam',
 } as const;

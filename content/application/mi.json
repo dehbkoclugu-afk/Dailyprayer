@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "He aha to tumanako ka tupu i roto i a koe?",
       "subtitle": "Whiriwhiria nga mea katoa e pa ana.",
-      "affirmation": "Kei roto koe i te kamupene pai, 73% o nga mema i uru mo taua take ano.",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "He aha te taumahatanga ki a koe i enei wa?",
       "subtitle": "Ka noho mokemoke to whakautu. Ka hanga e ia to mahere.",
-      "affirmation": "Mauruuru koe mo te whakawhirinaki ki a matou. Ka tutaki te karaipiture ki nga tangata i konei.",
       "options": [
         {
           "value": "anxiety",

@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Quid in te crescere speras?",
       "subtitle": "Elige omnia quae ad te pertinent.",
-      "affirmation": "In bona societate es: 73% sodalium eadem ipsa causa se coniunxerunt.",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "Quid his diebus animum tuum gravat?",
       "subtitle": "Responsum tuum secretum manet atque consilium tuum format.",
-      "affirmation": "Gratias quod nobis confidis. Verbum Dei homines hoc ipso loco convenit.",
       "options": [
         {
           "value": "anxiety",

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { goBack } from '@/lib/navigation';
 import { Screen } from '@/components/Screen';
 import { useTheme } from '@/hooks/useTheme';
 import { useT } from '@/i18n';
@@ -68,7 +68,7 @@ export default function ScriptureSourceScreen() {
   return (
     <Screen>
       <Pressable
-        onPress={() => router.back()}
+        onPress={() => goBack('/(tabs)/bible')}
         accessibilityRole="button"
         accessibilityLabel={tr('a11y.back')}
         style={({ pressed }) => ({

@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Ko e hā ʻokú ke ʻamanaki ʻe tupulaki ʻiate koé?",
       "subtitle": "Fili kotoa ʻa e meʻa ʻoku feʻungá.",
-      "affirmation": "ʻOku ʻikai ke ke toko taha pē — ko e peseti ʻe 73 ʻo e kāingalotú naʻa nau kau mai ʻi he ʻuhinga tatau.",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "Ko e hā ʻoku mamafa kiate koe kimuí ni maí?",
       "subtitle": "ʻOku nofo fakapulipuli pē hoʻo talí. ʻOkú ne faʻu hoʻo palaní.",
-      "affirmation": "Fakamalo atu hoʻo falala mai kiate kimautolu ʻi he meʻa ko ia. ʻOku fetaulaki tonu ʻa e Folofolá mo e kakaí ʻi heni.",
       "options": [
         {
           "value": "anxiety",

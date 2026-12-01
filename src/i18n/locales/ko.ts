@@ -30,4 +30,5 @@ export default {
   'scriptureSource.openLicense': "라이선스 열기",
   'scriptureSource.rightsUnavailable': "권리 상태는 출처 고지에서 확인할 수 있습니다.",
   'scriptureSource.linkError': "링크를 열 수 없습니다. 다시 시도하세요.",
+  'profile.adMeasurement': '광고 측정',
 } as const;
