@@ -1,13 +1,14 @@
 /**
  * Legal copy shown in-app and exported for public hosting (stores require a
  * reachable Privacy Policy URL). Content reflects the app's ACTUAL behavior:
- * offline-first, no account, no analytics/tracking, local storage only, with
- * purchases handled by RevenueCat and local-only notifications.
+ * offline-first, no account, local storage only, purchases handled by
+ * RevenueCat, local-only notifications, and the Meta SDK for ad-install
+ * measurement (install/open/purchase events only).
  *
  * Entity: Umut Ceylan · Contact: dehbkoclugu@gmail.com · Governing law: Turkey.
  * Have a lawyer review before publishing.
  */
-export const LEGAL_LAST_UPDATED = '2026-11-09';
+export const LEGAL_LAST_UPDATED = '2026-12-01';
 const TERMS_LAST_UPDATED = '2026-08-08';
 
 export const PRIVACY_POLICY = `# Privacy Policy
@@ -19,10 +20,12 @@ what the app does and does not do with your information.
 
 ## The short version
 - No account is required to use Selaora.
-- We do **not** sell your personal data or use it for advertising.
+- We do **not** sell your personal data, and Selaora shows **no ads** inside the app.
 - Your journal entries, streaks, preferences, and highlights are stored **only on
   your device**.
-- We do **not** use third-party advertising or tracking.
+- To measure our own ads for Selaora on Facebook and Instagram, the app tells Meta
+  about installs, app opens, and purchases. It never sends your journal, prayers,
+  name, or reading activity.
 
 ## Journal security and backups
 On Android and iOS, journal entries and prayer requests are encrypted on your
@@ -60,6 +63,22 @@ installation. Open Profile, copy the support ID, and email it to
 dehbkoclugu@gmail.com. Apple or Google may retain store transaction records
 under their own legal obligations.
 
+## Advertising measurement (Meta)
+We advertise Selaora on Facebook and Instagram. To learn whether those ads lead
+to installs and subscriptions, the app includes the Meta (Facebook) SDK. It
+sends Meta, Inc. these events only: the app was installed, the app was opened,
+and a purchase or subscription started (with its price and currency). With each
+event Meta receives your device's advertising ID, IP address, and basic device
+information (model, operating system, language). Meta uses this to attribute
+installs to our ads and to show our ads to people likely to be interested.
+
+Selaora does not send Meta your journal, prayer requests, name, onboarding
+answers, highlights, or what you read. You do not need a Facebook account, and
+Selaora does not use Facebook Login. You can limit this at any time: on Android,
+delete or reset your advertising ID in Settings > Privacy > Ads; on iOS, the
+advertising ID is shared only if you allow tracking. See Meta's privacy policy
+at facebook.com/privacy/policy.
+
 ## Downloads and network requests
 Selaora works offline. It connects to the internet only to:
 - download optional Bible editions and language packs you choose, from our
@@ -67,6 +86,7 @@ Selaora works offline. It connects to the internet only to:
   receives your IP address and basic device/network information; the request
   contains no personal data from the app. See GitHub's privacy statement.
 - check purchases through RevenueCat, which assigns an anonymous app user ID.
+- send the advertising-measurement events described above to Meta.
 
 ## Notifications
 If you enable reminders, notifications are scheduled **locally on your device**.
