@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, Share, Text, View, findNodeHandle, type GestureResponderEvent } from 'react-native';
+import { Alert, Linking, Platform, Pressable, Share, Switch, Text, View, findNodeHandle, type GestureResponderEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import Constants from 'expo-constants';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { OptionSheet, type SheetOption } from '@/components/OptionSheet';
@@ -21,6 +21,7 @@ import { APPLICATION_LOCALES, useT, translate } from '@/i18n';
 import { getDirectionalIconName } from '@/i18n/direction';
 import * as NotificationService from '@/services/notifications';
 import { clearLocalUserData, exportLocalUserData } from '@/services/localData';
+import { getDeviceRegionCode, resolveAdMeasurementEnabled } from '@/services/metaSdk';
 import { getSupportId, openSubscriptionManagement } from '@/services/purchases';
 import { SUPPORT_EMAIL } from '@/services/support';
 import { dayKey } from '@/lib/dates';
@@ -45,6 +46,9 @@ export default function Profile() {
   const setThemePreference = useUserStore((s) => s.setThemePreference);
   const language = useUserStore((s) => s.language);
   const scriptureLocale = useUserStore((s) => s.scriptureLocale);
+  const adMeasurementEnabled = useUserStore((s) => s.adMeasurementEnabled);
+  const setAdMeasurementEnabled = useUserStore((s) => s.setAdMeasurementEnabled);
+  const adMeasurementActive = resolveAdMeasurementEnabled(adMeasurementEnabled, getDeviceRegionCode());
   const setQuiz = useUserStore((s) => s.setQuiz);
   const reset = useUserStore((s) => s.reset);
   const count = useStreakStore((s) => s.count);
@@ -478,6 +482,30 @@ export default function Profile() {
         <Row icon="mail-outline" label={tr('profile.contact')} onPress={contactSupport} />
         <Row icon="download-outline" label={tr('profile.exportData')} onPress={exportData} />
         <Row icon="finger-print-outline" label={tr('profile.supportId')} onPress={copySupportId} />
+        {Platform.OS !== 'web' ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: spacing.md,
+              paddingHorizontal: spacing.lg,
+              paddingVertical: spacing.md,
+              borderBottomWidth: 1,
+              borderBottomColor: t.border,
+              minHeight: 52,
+            }}
+          >
+            <Ionicons name="analytics-outline" size={20} color={t.inkSoft} />
+            <Text style={{ ...ty.secondary, color: t.ink, flex: 1 }}>{tr('profile.adMeasurement')}</Text>
+            <Switch
+              value={adMeasurementActive}
+              onValueChange={setAdMeasurementEnabled}
+              accessibilityLabel={tr('profile.adMeasurement')}
+              trackColor={{ false: t.border, true: t.gold }}
+              thumbColor={adMeasurementActive ? t.onGold : t.surface}
+            />
+          </View>
+        ) : null}
         <Pressable
           onPress={confirmRestart}
           accessibilityRole="button"

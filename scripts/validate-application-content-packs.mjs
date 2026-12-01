@@ -63,7 +63,7 @@ async function main() {
   const releases = [];
   for (const locale of expected.packs.keys()) {
     const filename = path.join(contentDirectory, `${locale}.json`);
-    const text = await readFile(filename, 'utf8');
+    const text = (await readFile(filename, 'utf8')).replace(/\r\n/g, '\n');
     if (text !== expected.packs.get(locale)) {
       throw new Error(`${locale}.json is stale; run npm run application-content:build`);
     }
@@ -74,10 +74,10 @@ async function main() {
     releases.push({ locale, bytes: Buffer.byteLength(text, 'utf8'), sha256: sha256(text) });
   }
 
-  const manifestText = await readFile(
+  const manifestText = (await readFile(
     path.join(contentDirectory, DEVELOPMENT_MANIFEST_NAME),
     'utf8',
-  );
+  )).replace(/\r\n/g, '\n');
   if (manifestText !== expected.manifest) {
     throw new Error(`${DEVELOPMENT_MANIFEST_NAME} is stale; rebuild the artifacts`);
   }
@@ -114,10 +114,10 @@ async function main() {
     );
   }
   if (production) {
-    const productionManifestText = await readFile(
+    const productionManifestText = (await readFile(
       path.join(contentDirectory, PRODUCTION_MANIFEST_NAME),
       'utf8',
-    );
+    )).replace(/\r\n/g, '\n');
     if (productionManifestText !== expected.productionManifest) {
       throw new Error(`${PRODUCTION_MANIFEST_NAME} is stale; rebuild the artifacts`);
     }

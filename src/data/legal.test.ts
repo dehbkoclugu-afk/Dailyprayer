@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { TERMS_OF_SERVICE } from './legal.ts';
+import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './legal.ts';
 
 test('Terms disclose global Scripture sourcing and sensitive rights limits', () => {
   assert.match(TERMS_OF_SERVICE, /40 checksum-pinned source\s+editions/);
@@ -22,4 +22,18 @@ test('hosted Terms mirror the Scripture disclosure', () => {
   assert.match(hosted, /Yorumsuz Türkçe Çeviri/);
   assert.match(hosted, /CC BY-ND 4\.0/);
   assert.match(hosted, /not public domain/i);
+});
+
+test('hosted privacy HTML renders wrapped bullets cleanly without raw markdown', () => {
+  const html = readFileSync('docs/privacy/index.html', 'utf8');
+  assert.doesNotMatch(html, /\*\*/);
+  assert.match(html, /<li>Your journal entries, streaks, preferences, and highlights are stored <strong>only on your device<\/strong>\.<\/li>/);
+  assert.match(html, /<li>To measure our own ads for Selaora on Facebook and Instagram, the app tells Meta about installs, app opens, and purchases\. It never sends your journal, prayers, name, or reading activity\.<\/li>/);
+});
+
+test('hosted privacy markdown mirrors current policy and Meta disclosure', () => {
+  const hostedMd = readFileSync('docs/legal/privacy-policy.md', 'utf8');
+  assert.match(hostedMd, /Last updated: 2026-12-01/);
+  assert.match(hostedMd, /Advertising measurement \(Meta\)/);
+  assert.match(PRIVACY_POLICY, /Export my data/);
 });

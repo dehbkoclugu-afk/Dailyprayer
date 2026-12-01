@@ -20,7 +20,6 @@
       "key": "goals",
       "question": "あなたの内に、何が育ってほしいですか？",
       "subtitle": "当てはまるものをすべて選んでください。",
-      "affirmation": "あなたと同じ思いの仲間がいます。メンバーの73%が、まったく同じ理由で始めました。",
       "options": [
         { "value": "habit", "label": "毎日祈る習慣" },
         { "value": "closer", "label": "神をもっと近くに感じること" },
@@ -34,7 +33,6 @@
       "key": "struggles",
       "question": "最近、心に重くのしかかっていることは何ですか？",
       "subtitle": "回答は非公開です。あなたに合うプランを作るために役立てます。",
-      "affirmation": "信頼して分かち合ってくださり、ありがとうございます。聖書の言葉は、まさにこの場所で私たちに語りかけます。",
       "options": [
         { "value": "anxiety", "label": "不安や心配" },
         { "value": "loneliness", "label": "孤独" },

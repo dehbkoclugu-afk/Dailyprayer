@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Otvori licencu",
   'scriptureSource.rightsUnavailable': "Status prava je naveden u obaveštenju izvora.",
   'scriptureSource.linkError': "Vezu nije moguće otvoriti. Pokušajte ponovo.",
+  'profile.adMeasurement': 'Merenje oglasa',
 } as const;

@@ -32,4 +32,5 @@ export default {
   'scriptureSource.openLicense': "باز کردن مجوز",
   'scriptureSource.rightsUnavailable': "وضعیت حقوق در اطلاعیه منبع آمده است.",
   'scriptureSource.linkError': "پیوند باز نشد. دوباره تلاش کنید.",
+  'profile.adMeasurement': 'اندازه‌گیری تبلیغات',
 } as const;

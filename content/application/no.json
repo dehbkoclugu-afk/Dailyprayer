@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Hva håper du skal vokse i deg?",
       "subtitle": "Velg alt som passer.",
-      "affirmation": "Du er i godt selskap – 73 % av medlemmene begynte av akkurat samme grunn.",
       "options": [
         {
           "value": "habit",

@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Otevřít licenci",
   'scriptureSource.rightsUnavailable': "Stav práv je uveden v oznámení zdroje.",
   'scriptureSource.linkError': "Odkaz se nepodařilo otevřít. Zkuste to znovu.",
+  'profile.adMeasurement': 'Měření reklam',
 } as const;

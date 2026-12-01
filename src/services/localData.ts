@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { selectLocalUserDataKeys } from '@/lib/localDataKeys';
 import { disableReminders } from '@/services/notifications';
+import { clearJournalStorageForReset } from '@/state/journalStorage';
+import { clearAllUnreadableStorage } from '@/state/safePersistStorage';
 import { useBookmarkStore } from '@/state/useBookmarkStore';
 import { useHighlightStore } from '@/state/useHighlightStore';
 import { useJournalStore } from '@/state/useJournalStore';
@@ -30,6 +32,10 @@ const USER_DATA_STORES = [
 
 export async function clearLocalUserData(): Promise<void> {
   await disableReminders();
+  // Release any unreadable-storage guards before resetting stores so persisted
+  // cleanup does not reject on previously corrupted or key-missing payloads.
+  await clearJournalStorageForReset();
+  clearAllUnreadableStorage();
   // Reset memory from each store's own initial state (no hand-copied defaults
   // to drift), then remove the persisted copies that the reset just rewrote.
   for (const store of USER_DATA_STORES) {
@@ -38,6 +44,8 @@ export async function clearLocalUserData(): Promise<void> {
   await Promise.all(USER_DATA_STORES.map((store) => store.persist.clearStorage()));
   const keys = selectLocalUserDataKeys(await AsyncStorage.getAllKeys());
   if (keys.length) await AsyncStorage.multiRemove(keys);
+  // Remove any empty encrypted journal key/payload written by the store reset.
+  await clearJournalStorageForReset();
   useToastStore.getState().clear();
 }
 

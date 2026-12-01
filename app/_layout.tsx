@@ -4,17 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { AppState, I18nManager, Platform, Pressable, Text, View, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
-import { Ionicons } from '@expo/vector-icons';
-import {
-  Fraunces_400Regular,
-  Fraunces_600SemiBold,
-} from '@expo-google-fonts/fraunces';
-import {
-  Figtree_400Regular,
-  Figtree_500Medium,
-  Figtree_600SemiBold,
-  Figtree_700Bold,
-} from '@expo-google-fonts/figtree';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -25,6 +15,7 @@ import { useUserStore } from '@/state/useUserStore';
 import { PERSISTED_STORES, waitForHydration } from '@/state/hydration';
 import { hasUnreadableStorage } from '@/state/safePersistStorage';
 import { initPurchases } from '@/services/purchases';
+import { syncMetaSdk } from '@/services/metaSdk';
 import { syncReminders } from '@/services/notifications';
 import { dayKey } from '@/lib/dates';
 import { type as ty } from '@/theme/typography';
@@ -32,7 +23,7 @@ import { reportError } from '@/lib/reportError';
 import { initErrorMonitoring } from '@/lib/errorMonitoring';
 import { loadInstalledBiblePack } from '@/services/biblePacks';
 import { registerDownloadedBiblePack } from '@/data/bibleFull';
-import { isBundledScriptureLocale, resolveSystemScriptureLocale } from '@/i18n/scripture';
+import { isBundledScriptureLocale, isGatedScriptureLocale, resolveSystemScriptureLocale } from '@/i18n/scripture';
 import { resolveLocale, resolveRequestedApplicationLocale, translate } from '@/i18n';
 import { getApplicationDirection, isApplicationRTL } from '@/i18n/direction';
 import {
@@ -42,6 +33,13 @@ import {
 import { registerApplicationContentPack } from '@/i18n/applicationContent';
 import { loadInstalledApplicationContentPack } from '@/services/applicationContentPacks';
 import { resolveMotionPattern } from '@/theme/motion';
+
+const Fraunces_400Regular = require('@expo-google-fonts/fraunces/Fraunces_400Regular.ttf');
+const Fraunces_600SemiBold = require('@expo-google-fonts/fraunces/Fraunces_600SemiBold.ttf');
+const Figtree_400Regular = require('@expo-google-fonts/figtree/Figtree_400Regular.ttf');
+const Figtree_500Medium = require('@expo-google-fonts/figtree/Figtree_500Medium.ttf');
+const Figtree_600SemiBold = require('@expo-google-fonts/figtree/Figtree_600SemiBold.ttf');
+const Figtree_700Bold = require('@expo-google-fonts/figtree/Figtree_700Bold.ttf');
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 initErrorMonitoring();
@@ -120,6 +118,11 @@ export default function RootLayout() {
     const restoreScripture = () => {
       const user = useUserStore.getState();
       const preference = user.scriptureLocale;
+      if (preference !== 'system' && isGatedScriptureLocale(preference)) {
+        user.setScriptureLocale('system');
+        if (active) setScriptureReady(true);
+        return;
+      }
       const scripture = preference === 'system' ? resolveSystemScriptureLocale() : preference;
       if (isBundledScriptureLocale(scripture)) {
         if (active) setScriptureReady(true);
@@ -187,6 +190,9 @@ export default function RootLayout() {
     await Promise.all(PERSISTED_STORES.map((store) => Promise.resolve(store.persist.rehydrate()).catch(() => {})));
     if (hasUnreadableStorage()) return;
     const user = useUserStore.getState();
+    if (user.scriptureLocale !== 'system' && isGatedScriptureLocale(user.scriptureLocale)) {
+      user.setScriptureLocale('system');
+    }
     const scripture = user.scriptureLocale === 'system' ? resolveSystemScriptureLocale() : user.scriptureLocale;
     if (!isBundledScriptureLocale(scripture)) {
       const pack = await loadInstalledBiblePack(scripture).catch(() => null);
@@ -221,6 +227,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (!hydrated) return;
     initPurchases();
+    void syncMetaSdk(useUserStore.getState().adMeasurementEnabled);
     useStreakStore.getState().tickToday();
     syncReminders(reminderState()).catch((error) => reportError(error, 'reminders'));
     AsyncStorage.multiRemove(RETIRED_STORAGE_KEYS).catch(() => {});
@@ -247,6 +254,9 @@ export default function RootLayout() {
     };
     const unsubscribeUser = useUserStore.subscribe((state, previous) => {
       if (state.language !== previous.language || state.quiz.prayerTime !== previous.quiz.prayerTime) resync();
+      if (state.adMeasurementEnabled !== previous.adMeasurementEnabled) {
+        void syncMetaSdk(state.adMeasurementEnabled);
+      }
     });
     const unsubscribeStreak = useStreakStore.subscribe((state, previous) => {
       if (state.doneDay !== previous.doneDay || state.doneSteps.length !== previous.doneSteps.length) resync();

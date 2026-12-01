@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { verifyReleaseClaims } from './verify-release-claims.mjs';
 
@@ -19,7 +20,6 @@ test('fails closed when runtime behavior drifts', () => {
   assert.ok(failures.some((failure) => failure.includes('trial-eligibility')));
 });
 
-import { readFileSync } from 'node:fs';
 function requireRead(path) {
   return readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 }

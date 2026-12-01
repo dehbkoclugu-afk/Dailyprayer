@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Deschide licența",
   'scriptureSource.rightsUnavailable': "Statutul drepturilor este disponibil în informația sursei.",
   'scriptureSource.linkError': "Linkul nu a putut fi deschis. Încearcă din nou.",
+  'profile.adMeasurement': 'Măsurarea anunțurilor',
 } as const;

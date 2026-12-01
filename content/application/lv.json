@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Kam, tavuprāt, būtu jāaug tevī?",
       "subtitle": "Izvēlies visu, kas attiecas uz tevi.",
-      "affirmation": "Tu esi labā sabiedrībā – 73% dalībnieku pievienojās tieši tā paša iemesla dēļ.",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "Kas pēdējā laikā nospiež tavu sirdi?",
       "subtitle": "Tava atbilde paliks privāta un palīdzēs veidot plānu.",
-      "affirmation": "Paldies par uzticēšanos. Dieva vārds satiek cilvēku tieši šeit.",
       "options": [
         {
           "value": "anxiety",

@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Åbn licens",
   'scriptureSource.rightsUnavailable': "Rettighedsstatus findes i kildeoplysningerne.",
   'scriptureSource.linkError': "Linket kunne ikke åbnes. Prøv igen.",
+  'profile.adMeasurement': 'Annoncemåling',
 } as const;

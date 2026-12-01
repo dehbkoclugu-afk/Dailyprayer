@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "내 안에서 무엇이 자라나길 바라나요?",
       "subtitle": "해당하는 항목을 모두 선택하세요.",
-      "affirmation": "같은 마음을 품은 이들이 함께합니다. 회원의 73%도 바로 같은 이유로 시작했어요.",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "요즘 무엇이 마음을 무겁게 하나요?",
       "subtitle": "답변은 비공개로 유지되며, 나에게 맞는 플랜을 만드는 데 사용됩니다.",
-      "affirmation": "믿고 나눠 주셔서 감사해요. 성경 말씀은 바로 이 자리에서 우리를 만나 줍니다.",
       "options": [
         {
           "value": "anxiety",

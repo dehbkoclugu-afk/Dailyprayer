@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import AsyncStorage from '../../test/mocks/asyncStorage.ts';
 import { __reset as resetSecrets } from '../../test/mocks/expoSecureStore.ts';
-import { journalStorage } from './journalStorage.ts';
+import { clearJournalStorageForReset, journalStorage } from './journalStorage.ts';
 
 const name = 'lumen-journal';
 const oldValue = JSON.stringify({ state: { entries: [{ text: 'private prayer' }] }, version: 1 });
@@ -26,4 +26,18 @@ test('missing key does not erase or overwrite encrypted journal', async () => {
   assert.equal(await journalStorage.getItem(name), null);
   await assert.rejects(async () => { await journalStorage.setItem(name, oldValue); });
   assert.equal(AsyncStorage.__dump()[name], encrypted);
+});
+
+test('explicit reset clears unreadable journal guard and allows clean writes', async () => {
+  await clearJournalStorageForReset();
+  resetSecrets();
+  AsyncStorage.__reset();
+  await journalStorage.setItem(name, oldValue);
+  resetSecrets();
+  assert.equal(await journalStorage.getItem(name), null);
+  await assert.rejects(async () => { await journalStorage.setItem(name, oldValue); });
+  await clearJournalStorageForReset();
+  assert.equal(AsyncStorage.__dump()[name], undefined);
+  await journalStorage.setItem(name, oldValue);
+  assert.equal(await journalStorage.getItem(name), oldValue);
 });

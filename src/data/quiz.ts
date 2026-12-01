@@ -100,7 +100,6 @@ const text: Partial<Record<Locale, StepText[]>> = {
     {
       question: 'What do you hope grows in you?',
       subtitle: 'Choose all that apply.',
-      affirmation: 'You’re in good company — 73% of members joined for the very same reason.',
       labels: {
         habit: 'A daily prayer habit',
         closer: 'Feeling closer to God',
@@ -157,7 +156,6 @@ const text: Partial<Record<Locale, StepText[]>> = {
     {
       question: 'İçinde neyin büyümesini istiyorsun?',
       subtitle: 'Uygun olanların hepsini seç.',
-      affirmation: 'İyi bir topluluktasın — üyelerin %73’ü tam da aynı sebeple katıldı.',
       labels: {
         habit: 'Günlük bir dua alışkanlığı',
         closer: 'Tanrı’ya daha yakın hissetmek',
@@ -214,7 +212,6 @@ const text: Partial<Record<Locale, StepText[]>> = {
     {
       question: '¿Qué esperas que crezca en ti?',
       subtitle: 'Elige todas las que correspondan.',
-      affirmation: 'Estás en buena compañía: el 73 % de los miembros se unió por la misma razón.',
       labels: {
         habit: 'Un hábito diario de oración',
         closer: 'Sentirme más cerca de Dios',
@@ -271,7 +268,6 @@ const text: Partial<Record<Locale, StepText[]>> = {
     {
       question: 'O que você espera que cresça em você?',
       subtitle: 'Escolha todas as que se aplicam.',
-      affirmation: 'Você está em boa companhia — 73% dos membros entraram pelo mesmo motivo.',
       labels: {
         habit: 'Um hábito diário de oração',
         closer: 'Sentir-me mais perto de Deus',
@@ -328,7 +324,6 @@ const text: Partial<Record<Locale, StepText[]>> = {
     {
       question: 'Qu’espères-tu voir grandir en toi ?',
       subtitle: 'Choisis tout ce qui s’applique.',
-      affirmation: 'Tu es en bonne compagnie — 73 % des membres nous ont rejoints pour la même raison.',
       labels: {
         habit: 'Une habitude de prière quotidienne',
         closer: 'Me sentir plus proche de Dieu',
@@ -385,7 +380,6 @@ const text: Partial<Record<Locale, StepText[]>> = {
     {
       question: 'Was soll in dir wachsen?',
       subtitle: 'Wähle alles Zutreffende.',
-      affirmation: 'Du bist in guter Gesellschaft — 73 % der Mitglieder sind aus demselben Grund beigetreten.',
       labels: {
         habit: 'Eine tägliche Gebetsgewohnheit',
         closer: 'Gott näher fühlen',
@@ -429,14 +423,14 @@ const text: Partial<Record<Locale, StepText[]>> = {
   ],
   it: [
     { question: 'Quale tradizione senti più vicina a casa?', subtitle: 'Adatteremo le tue preghiere e i tuoi piani a questa scelta.', labels: { catholic: 'Cattolica', protestant: 'Protestante', orthodox: 'Ortodossa', nondenominational: 'Non confessionale', exploring: 'Sto solo esplorando' } },
-    { question: 'Cosa speri cresca dentro di te?', subtitle: 'Scegli tutte le opzioni che senti tue.', affirmation: 'Sei in buona compagnia: il 73% dei membri è qui per lo stesso motivo.', labels: { habit: 'Un’abitudine quotidiana di preghiera', closer: 'Sentirmi più vicino a Dio', peace: 'Più pace e meno ansia', sleep: 'Dormire meglio', bible: 'Comprendere la Bibbia', gratitude: 'Un cuore riconoscente' } },
+    { question: 'Cosa speri cresca dentro di te?', subtitle: 'Scegli tutte le opzioni che senti tue.', labels: { habit: 'Un’abitudine quotidiana di preghiera', closer: 'Sentirmi più vicino a Dio', peace: 'Più pace e meno ansia', sleep: 'Dormire meglio', bible: 'Comprendere la Bibbia', gratitude: 'Un cuore riconoscente' } },
     { question: 'Cosa ti pesa di più ultimamente?', subtitle: 'La tua risposta resta privata e aiuta a dare forma al tuo piano.', affirmation: 'Grazie per la fiducia. La Scrittura incontra le persone proprio qui.', labels: { anxiety: 'Ansia o preoccupazione', loneliness: 'Solitudine', grief: 'Lutto o perdita', direction: 'Trovare una direzione', consistency: 'Essere costante', none: 'Sto bene' } },
     { question: 'Quanto ti è familiare la preghiera?', labels: { new: 'Sto appena iniziando', returning: 'Sto tornando dopo un periodo', regular: 'Prego regolarmente' } },
     { question: 'Quando vorresti un piccolo promemoria quotidiano?', subtitle: 'Un promemoria discreto, mai spam.', labels: { '07:30': 'Mattina · 7:30', '12:30': 'Mezzogiorno · 12:30', '21:00': 'Sera · 21:00', none: 'Nessun promemoria' } },
   ],
   nl: [
     { question: 'Welke traditie voelt voor jou als thuis?', subtitle: 'We stemmen je gebeden en plannen daarop af.', labels: { catholic: 'Katholiek', protestant: 'Protestants', orthodox: 'Orthodox', nondenominational: 'Niet-confessioneel', exploring: 'Ik verken het gewoon' } },
-    { question: 'Wat hoop je dat in jou groeit?', subtitle: 'Kies alles wat bij je past.', affirmation: 'Je bent in goed gezelschap: 73% van de leden kwam om dezelfde reden.', labels: { habit: 'Een dagelijkse gebedsgewoonte', closer: 'Dichter bij God zijn', peace: 'Meer vrede en minder angst', sleep: 'Beter slapen', bible: 'De Bijbel begrijpen', gratitude: 'Een dankbaar hart' } },
+    { question: 'Wat hoop je dat in jou groeit?', subtitle: 'Kies alles wat bij je past.', labels: { habit: 'Een dagelijkse gebedsgewoonte', closer: 'Dichter bij God zijn', peace: 'Meer vrede en minder angst', sleep: 'Beter slapen', bible: 'De Bijbel begrijpen', gratitude: 'Een dankbaar hart' } },
     { question: 'Wat weegt de laatste tijd op je?', subtitle: 'Je antwoord blijft privé en helpt je plan vorm te geven.', affirmation: 'Dank je voor je vertrouwen. De Schrift ontmoet mensen juist hier.', labels: { anxiety: 'Angst of zorgen', loneliness: 'Eenzaamheid', grief: 'Rouw of verlies', direction: 'Richting vinden', consistency: 'Volhouden', none: 'Het gaat goed met me' } },
     { question: 'Hoe vertrouwd is gebed voor jou?', labels: { new: 'Ik begin net', returning: 'Ik kom na een tijd terug', regular: 'Ik bid regelmatig' } },
     { question: 'Wanneer wil je een dagelijkse herinnering?', subtitle: 'Een zachte herinnering, nooit spam.', labels: { '07:30': 'Ochtend · 7:30', '12:30': 'Middag · 12:30', '21:00': 'Avond · 21:00', none: 'Geen herinneringen' } },

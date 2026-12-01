@@ -30,4 +30,5 @@ export default {
   'scriptureSource.openLicense': "開啟授權",
   'scriptureSource.rightsUnavailable': "權利狀態載於來源聲明。",
   'scriptureSource.linkError': "無法開啟連結，請再試一次。",
+  'profile.adMeasurement': '廣告成效衡量',
 } as const;

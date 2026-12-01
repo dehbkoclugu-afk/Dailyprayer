@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Licenc megnyitása",
   'scriptureSource.rightsUnavailable': "A jogállás a forrásközlésben található.",
   'scriptureSource.linkError': "A hivatkozás nem nyitható meg. Próbáld újra.",
+  'profile.adMeasurement': 'Hirdetésmérés',
 } as const;

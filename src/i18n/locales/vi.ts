@@ -31,4 +31,5 @@ export default {
   'scriptureSource.openLicense': "Mở giấy phép",
   'scriptureSource.rightsUnavailable': "Trạng thái quyền có trong thông báo nguồn.",
   'scriptureSource.linkError': "Không thể mở liên kết. Vui lòng thử lại.",
+  'profile.adMeasurement': 'Đo lường quảng cáo',
 } as const;

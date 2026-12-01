@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "你盼望生命中有什么成长？",
       "subtitle": "请选择所有符合的选项。",
-      "affirmation": "你并不孤单——73%的成员正是因同样的缘由加入。",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "最近什么事压在你心上？",
       "subtitle": "你的回答会保持私密，并用来塑造你的计划。",
-      "affirmation": "谢谢你愿意信任我们。上帝的话正会在这里与人相遇。",
       "options": [
         {
           "value": "anxiety",

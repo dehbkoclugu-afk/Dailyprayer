@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Aperi licentiam",
   'scriptureSource.rightsUnavailable': "Status iurium in notitia fontis invenitur.",
   'scriptureSource.linkError': "Vinculum aperiri non potuit. Iterum tenta.",
+  'profile.adMeasurement': 'Mensura praeconiorum',
 } as const;

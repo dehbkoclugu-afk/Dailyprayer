@@ -30,4 +30,5 @@ export default {
   'scriptureSource.openLicense': "打开许可证",
   'scriptureSource.rightsUnavailable': "权利状态见来源声明。",
   'scriptureSource.linkError': "无法打开链接，请重试。",
+  'profile.adMeasurement': '广告效果衡量',
 } as const;

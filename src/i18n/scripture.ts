@@ -11,6 +11,18 @@ import { useUserStore } from '@/state/useUserStore';
  */
 export const BUNDLED_SCRIPTURE_LOCALES = ['en', 'tr', 'es', 'de'] as const satisfies readonly Locale[];
 
+/**
+ * Editions held from runtime selection until independent rights/source evidence
+ * is verified (`mri-maori.osis.xml` was removed upstream over unverified libre
+ * licensing, and eBible's `mri` is CC BY-NC / NT-only).
+ */
+export const GATED_UNVERIFIED_SCRIPTURE_LOCALES: ReadonlySet<GlobalLocaleTag> =
+  new Set<GlobalLocaleTag>(['mi']);
+
+export function isGatedScriptureLocale(locale: GlobalLocaleTag): boolean {
+  return GATED_UNVERIFIED_SCRIPTURE_LOCALES.has(locale);
+}
+
 export function isBundledScriptureLocale(value: string): value is Locale {
   return (BUNDLED_SCRIPTURE_LOCALES as readonly string[]).includes(value);
 }
@@ -18,7 +30,8 @@ export function isBundledScriptureLocale(value: string): value is Locale {
 export function resolveSystemScriptureLocale(): GlobalLocaleTag {
   try {
     const device = getLocales()[0];
-    return resolveGlobalLocale(device?.languageTag, device?.languageCode);
+    const resolved = resolveGlobalLocale(device?.languageTag, device?.languageCode);
+    return isGatedScriptureLocale(resolved) ? 'en' : resolved;
   } catch {
     return 'en';
   }
@@ -27,6 +40,6 @@ export function resolveSystemScriptureLocale(): GlobalLocaleTag {
 /** Scripture choice is independent from UI choice; system follows the device locale. */
 export function useScriptureLocale(): GlobalLocaleTag {
   const preference = useUserStore((state) => state.scriptureLocale);
-  if (preference !== 'system') return preference;
+  if (preference !== 'system') return isGatedScriptureLocale(preference) ? 'en' : preference;
   return resolveSystemScriptureLocale();
 }

@@ -36,4 +36,5 @@ export default {
   'scriptureSource.openLicense': "Atvērt licenci",
   'scriptureSource.rightsUnavailable': "Tiesību statuss ir norādīts avota paziņojumā.",
   'scriptureSource.linkError': "Saiti neizdevās atvērt. Mēģiniet vēlreiz.",
+  'profile.adMeasurement': 'Reklāmu mērīšana',
 } as const;

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { singleParam } from '@/lib/routeValidation';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '@/components/Screen';
 import { PillButton } from '@/components/PillButton';
@@ -131,7 +132,7 @@ export default function Paywall() {
   const close = () => {
     // The onboarding route is replaced by this paywall. Going "back" here can
     // return to an earlier onboarding screen and trap people in the funnel.
-    if (from === 'onboarding') {
+    if (singleParam(from) === 'onboarding') {
       router.replace('/(tabs)/today');
       return;
     }

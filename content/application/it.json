@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Cosa speri cresca dentro di te?",
       "subtitle": "Scegli tutte le opzioni che senti tue.",
-      "affirmation": "Sei in buona compagnia: il 73% dei membri è qui per lo stesso motivo.",
       "options": [
         {
           "value": "habit",

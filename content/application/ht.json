@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "Kisa ou swete grandi nan ou?",
       "subtitle": "Chwazi tout sa ki konsène ou.",
-      "affirmation": "Ou nan bon konpayi: 73% manm yo te vini pou menm rezon an.",
       "options": [
         {
           "value": "habit",
@@ -67,7 +66,6 @@
       "key": "struggles",
       "question": "Kisa k ap peze sou kè ou dènyèman?",
       "subtitle": "Repons ou ap rete prive epi l ap ede fòme plan ou.",
-      "affirmation": "Mèsi paske ou fè nou konfyans. Pawòl Bondye rankontre moun egzakteman isit la.",
       "options": [
         {
           "value": "anxiety",

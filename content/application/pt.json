@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "O que você espera que cresça em você?",
       "subtitle": "Escolha todas as que se aplicam.",
-      "affirmation": "Você está em boa companhia — 73% dos membros entraram pelo mesmo motivo.",
       "options": [
         {
           "value": "habit",

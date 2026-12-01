@@ -35,7 +35,6 @@
       "key": "goals",
       "question": "What do you hope grows in you?",
       "subtitle": "Choose all that apply.",
-      "affirmation": "You’re in good company — 73% of members joined for the very same reason.",
       "options": [
         {
           "value": "habit",
