@@ -17,7 +17,11 @@ export const OPEN_BIBLES_PACK_SOURCES = {
   ru: { file: 'rus-synodal.zefania.xml', format: 'zefania', edition: 'Russian Synodal Translation', rights: 'verified-us-public-domain', structuralStatus: 'pass' },
 };
 
+// Pinned to the immutable upstream commit immediately before seven1m/open-bibles
+// deleted mri-maori.osis.xml (Māori licensing still requires independent review).
+export const OPEN_BIBLES_REF = '22c8bcaf2e02d02c38dcf2b748243f74ea9234cf';
+
 export const openBiblesRawUrl = (file) =>
-  `https://raw.githubusercontent.com/seven1m/open-bibles/master/${file}`;
+  `https://raw.githubusercontent.com/seven1m/open-bibles/${OPEN_BIBLES_REF}/${file}`;
 export const openBiblesBlobUrl = (file) =>
-  `https://github.com/seven1m/open-bibles/blob/master/${file}`;
+  `https://github.com/seven1m/open-bibles/blob/${OPEN_BIBLES_REF}/${file}`;
