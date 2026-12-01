@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dehbkoclugu-afk.github.io/Dailyprayer/sitemap.xml

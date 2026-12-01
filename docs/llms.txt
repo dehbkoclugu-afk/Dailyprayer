@@ -1,0 +1,17 @@
+# Selaora: Daily Prayer & Bible
+
+> A calm, ad-free Christian daily prayer and Bible companion by CEY Studio (`com.lumen.dailyprayer`), built for offline Scripture reading, two-minute devotionals, guided and sleep prayers, and private encrypted journaling across 38 interface languages.
+
+## Core Facts
+- **Developer:** CEY Studio (`dehbkoclugu@gmail.com`)
+- **Platform:** Android (Google Play: https://play.google.com/store/apps/details?id=com.lumen.dailyprayer)
+- **Website:** https://dehbkoclugu-afk.github.io/Dailyprayer/
+- **Privacy Policy:** https://dehbkoclugu-afk.github.io/Dailyprayer/privacy/
+- **Data Deletion:** https://dehbkoclugu-afk.github.io/Dailyprayer/delete-account/
+- **Business Model:** Free core experience (Verse of the Day, daily devotional, offline Bible reader, bookmarks/highlights, local faith journal, 7-day plans) with optional **Selaora Plus** subscription for full guided/sleep prayer audio/text library, all reading plans, and JSON journal export. No third-party ads.
+
+## Key Features
+- **Daily Rhythm:** Curated Verse of the Day, two-minute contextual devotionals, guided prayers (morning, anxiety, gratitude, family, strength), sleep prayers, and daily gratitude prompts.
+- **Offline Bible Reader:** 66-book Bible reader with chapter search, bookmarks, highlights, audio chapters, and Dawn (light) / Vigil (dark) paper modes.
+- **Multilingual Coverage:** 38 production interface languages (`en`, `tr`, `es`, `pt`, `fr`, `de`, `it`, `nl`, plus 30 downloadable UI/content packs) and an independent Bible language selector with 39 verified offline Scripture editions.
+- **Privacy & Security:** No account required. Journal entries stay on-device and are encrypted locally with AES-GCM. In EEA, UK, and Switzerland, optional Meta install/ad measurement defaults to **Off** and is controllable in `Profile > Ad measurement`.
