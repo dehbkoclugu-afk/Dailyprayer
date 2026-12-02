@@ -9,6 +9,10 @@ on:
       - 'docs/index.html'
       - 'docs/privacy/**'
       - 'docs/delete-account/**'
+      - 'docs/robots.txt'
+      - 'docs/sitemap.xml'
+      - 'docs/llms.txt'
+      - 'docs/assets/**'
       - '.github/workflows/pages.yml'
 
 permissions:

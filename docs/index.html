@@ -3,34 +3,445 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Selaora legal and support pages" />
-    <title>Selaora | Legal &amp; Support</title>
+    <title>Selaora: Daily Prayer &amp; Bible — Calm Scripture, Guided Prayer &amp; Faith Journal</title>
+    <meta
+      name="description"
+      content="Selaora is a calm, ad-free daily prayer and Bible companion with Verse of the Day, two-minute devotionals, guided and sleep prayers, offline Bible audio, reading plans, and an encrypted local faith journal in 38 languages."
+    />
+    <meta name="theme-color" content="#070C18" />
+    <link rel="canonical" href="https://dehbkoclugu-afk.github.io/Dailyprayer/" />
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Selaora" />
+    <meta property="og:title" content="Selaora: Daily Prayer &amp; Bible" />
+    <meta
+      property="og:description"
+      content="Daily Bible verses, 2-minute devotionals, guided prayers, offline Bible reading &amp; audio, and an encrypted on-device faith journal in 38 languages."
+    />
+    <meta property="og:url" content="https://dehbkoclugu-afk.github.io/Dailyprayer/" />
+    <meta property="og:image" content="https://dehbkoclugu-afk.github.io/Dailyprayer/assets/og-selaora.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Selaora: Daily Prayer &amp; Bible" />
+    <meta
+      name="twitter:description"
+      content="A calm, ad-free daily prayer and Bible companion: Verse of the Day, devotionals, guided &amp; sleep prayers, offline Scripture, and private encrypted journal."
+    />
+    <meta name="twitter:image" content="https://dehbkoclugu-afk.github.io/Dailyprayer/assets/og-selaora.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "MobileApplication",
+            "name": "Selaora: Daily Prayer & Bible",
+            "alternateName": "Selaora",
+            "applicationCategory": "BooksAndReferenceApplication",
+            "operatingSystem": "Android",
+            "inLanguage": [
+              "en", "tr", "es", "pt", "fr", "de", "it", "nl", "ar", "cs", "da", "eo",
+              "fa", "fi", "haw", "hr", "ht", "hu", "ja", "ko", "la", "lv", "mi", "my",
+              "no", "pl", "ro", "ru", "sq", "sr", "sv", "tl", "to", "uk", "vi", "zh-Hans",
+              "zh-Hant"
+            ],
+            "description": "Selaora is a calm, ad-free daily prayer and Bible app offering a Verse of the Day, two-minute devotionals, guided and sleep prayers, offline Bible books with chapter audio, reading plans, and an AES-GCM encrypted local gratitude journal.",
+            "url": "https://dehbkoclugu-afk.github.io/Dailyprayer/",
+            "installUrl": "https://play.google.com/store/apps/details?id=com.lumen.dailyprayer",
+            "downloadUrl": "https://play.google.com/store/apps/details?id=com.lumen.dailyprayer",
+            "image": "https://dehbkoclugu-afk.github.io/Dailyprayer/assets/icon.png",
+            "publisher": {
+              "@type": "Organization",
+              "name": "CEY Studio",
+              "email": "dehbkoclugu@gmail.com"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does Selaora require an account or show third-party ads?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. You can use Selaora without creating an account, and the app displays no third-party advertisements."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is my prayer and gratitude journal protected?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Journal entries stay on your device and are encrypted locally with AES-GCM (256-bit keys stored in the device's secure enclave/keystore). You can export a JSON copy or delete all local data anytime in Profile."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which languages and Bible editions does Selaora support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Selaora supports 38 production interface languages (with 6 core languages bundled offline and 32 additional language packs downloadable in-app) plus an independent Bible translation picker across 39 verified offline Scripture editions."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I read the Bible offline?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Six bundled Bible translations work out of the box with no internet connection, and any additional verified Scripture pack you download stays cached locally for offline reading."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What does Selaora Plus unlock?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Selaora Plus unlocks the full library of guided and sleep prayers, all reading plans (including the 365-day Bible plan), and journal export, managed directly through Google Play."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <style>
-      :root { color-scheme: dark; }
+      :root {
+        color-scheme: dark;
+        --bg: #070C18;
+        --surface: rgba(255, 255, 255, 0.04);
+        --border: rgba(217, 164, 65, 0.30);
+        --gold: #D9A441;
+        --gold-soft: #F5D88F;
+        --ink: #F2EEE6;
+        --ink-soft: #C9C4BA;
+        --ink-muted: #8F8C86;
+      }
       * { box-sizing: border-box; }
-      body { margin: 0; color: #f2eee6; background: radial-gradient(circle at 30% 10%, #292247 0, #0e1220 48%); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; min-height: 100vh; }
-      main { max-width: 820px; margin: 0 auto; padding: 80px 24px; }
-      .mark { color: #d9a441; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-      h1 { margin: 14px 0 12px; max-width: 680px; font-family: Georgia, serif; font-size: clamp(44px, 8vw, 72px); line-height: 1; }
-      .intro { max-width: 600px; color: #c9c4ba; font-size: 18px; line-height: 1.65; }
-      .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 48px; }
-      a { display: block; padding: 24px; border: 1px solid rgba(217,164,65,.38); border-radius: 18px; background: rgba(217,164,65,.07); color: #f2eee6; text-decoration: none; }
-      a:hover { border-color: #d9a441; background: rgba(217,164,65,.12); }
-      strong { display: block; color: #f5d88f; font-family: Georgia, serif; font-size: 24px; margin-bottom: 8px; }
-      span { color: #c9c4ba; line-height: 1.5; }
-      footer { margin-top: 56px; color: #8f8c86; font-size: 14px; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 18% 8%, rgba(217, 164, 65, 0.14) 0, transparent 38%),
+          radial-gradient(circle at 82% 14%, rgba(56, 46, 98, 0.45) 0, transparent 46%),
+          var(--bg);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+      main { max-width: 920px; margin: 0 auto; padding: 64px 24px 72px; }
+      header.hero {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px;
+        align-items: center;
+        padding-bottom: 40px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .hero-icon {
+        width: 112px;
+        height: 112px;
+        border-radius: 26px;
+        border: 1px solid var(--border);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        flex-shrink: 0;
+      }
+      .mark {
+        color: var(--gold);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 10px 0 12px;
+        font-family: Georgia, serif;
+        font-size: clamp(34px, 6vw, 54px);
+        line-height: 1.08;
+      }
+      .intro {
+        max-width: 660px;
+        color: var(--ink-soft);
+        font-size: 18px;
+        margin: 0 0 22px;
+      }
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 13px 24px;
+        border-radius: 999px;
+        background: var(--gold);
+        color: #13110C;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .btn-primary:hover { background: var(--gold-soft); }
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        padding: 12px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(217, 164, 65, 0.08);
+        color: var(--ink);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .btn-secondary:hover { border-color: var(--gold); }
+      section { margin-top: 48px; }
+      h2 {
+        font-family: Georgia, serif;
+        font-size: 28px;
+        color: var(--gold-soft);
+        margin: 0 0 18px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        padding: 22px;
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: var(--surface);
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-family: Georgia, serif;
+        font-size: 20px;
+        color: var(--gold-soft);
+      }
+      .card p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+      }
+      .fact {
+        padding: 18px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: rgba(217, 164, 65, 0.06);
+      }
+      .fact strong {
+        display: block;
+        font-family: Georgia, serif;
+        font-size: 24px;
+        color: var(--gold-soft);
+      }
+      .fact span { color: var(--ink-soft); font-size: 14px; }
+      details {
+        margin-bottom: 12px;
+        padding: 16px 20px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: var(--surface);
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      details p {
+        margin: 10px 0 0;
+        color: var(--ink-soft);
+        font-size: 15px;
+      }
+      .links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      .link-card {
+        display: block;
+        padding: 22px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(217, 164, 65, 0.07);
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .link-card:hover {
+        border-color: var(--gold);
+        background: rgba(217, 164, 65, 0.12);
+      }
+      .link-card strong {
+        display: block;
+        color: var(--gold-soft);
+        font-family: Georgia, serif;
+        font-size: 21px;
+        margin-bottom: 6px;
+      }
+      .link-card span { color: var(--ink-soft); font-size: 14px; }
+      footer {
+        margin-top: 56px;
+        padding-top: 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--ink-muted);
+        font-size: 14px;
+      }
+      footer a { color: var(--gold-soft); text-decoration: none; }
     </style>
   </head>
   <body>
     <main>
-      <div class="mark">Selaora by CEY Studio</div>
-      <h1>Daily prayer, with clarity and care.</h1>
-      <p class="intro">Legal information and privacy controls for Selaora: Daily Prayer &amp; Bible.</p>
-      <div class="links">
-        <a href="privacy/"><strong>Privacy Policy</strong><span>How Selaora stores and processes information.</span></a>
-        <a href="delete-account/"><strong>Data Deletion</strong><span>Delete local app data or submit a deletion request.</span></a>
-      </div>
-      <footer>© 2026 CEY Studio</footer>
+      <header class="hero">
+        <img class="hero-icon" src="assets/icon.png" alt="Selaora app icon" width="112" height="112" />
+        <div>
+          <div class="mark">Selaora by CEY Studio</div>
+          <h1>Daily prayer, Scripture &amp; quiet reflection.</h1>
+          <p class="intro">
+            Build a gentle daily habit of faith two quiet minutes at a time — Verse of the Day, concise devotionals,
+            guided &amp; sleep prayers, offline Bible reading with chapter audio, and an encrypted local journal.
+          </p>
+          <div class="cta-row">
+            <a
+              class="btn-primary"
+              href="https://play.google.com/store/apps/details?id=com.lumen.dailyprayer"
+              rel="noopener"
+            >
+              Get Selaora on Google Play
+            </a>
+            <a class="btn-secondary" href="privacy/">Privacy Policy</a>
+          </div>
+        </div>
+      </header>
+
+      <section aria-label="Highlights">
+        <div class="facts">
+          <div class="fact">
+            <strong>38 Languages</strong>
+            <span>Independent UI &amp; Scripture translation pickers</span>
+          </div>
+          <div class="fact">
+            <strong>Zero Ads</strong>
+            <span>Calm reading space with no account required</span>
+          </div>
+          <div class="fact">
+            <strong>Offline Bible</strong>
+            <span>Verified public-domain &amp; open editions, anytime</span>
+          </div>
+          <div class="fact">
+            <strong>AES-GCM Privacy</strong>
+            <span>Journal encrypted locally on your device</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="features-heading">
+        <h2 id="features-heading">What's inside Selaora</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Today's Spiritual Rhythm</h3>
+            <p>
+              Begin with a curated Verse of the Day, a two-minute devotional tailored to your season, a step-by-step
+              guided prayer, a nightly sleep prayer, and a one-line gratitude prompt.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Offline Bible &amp; Audio Chapters</h3>
+            <p>
+              Read full chapters offline in dark (Vigil) or light (Dawn) paper themes, listen with chapter audio
+              playback, search verses across 66 books, bookmark favorites, and highlight passages.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Structured Reading Plans</h3>
+            <p>
+              Follow calm multi-day plans from a 7-day Peace or Gratitude reset to 30 Days in Psalms, 90 Days in the
+              Gospels, or reading the Bible in a year.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Private Encrypted Faith Journal</h3>
+            <p>
+              Keep personal prayers and reflections on your own device, encrypted with AES-GCM keys held in the system
+              keystore. Export or delete your local data anytime.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+        <details>
+          <summary>Does Selaora require an account or show third-party ads?</summary>
+          <p>
+            No. You can use Selaora without creating an account, and the app displays no third-party advertisements.
+          </p>
+        </details>
+        <details>
+          <summary>How is my prayer and gratitude journal protected?</summary>
+          <p>
+            Journal entries stay on your device and are encrypted locally with AES-GCM (256-bit keys stored in the
+            device's secure enclave/keystore). You can export a JSON copy or delete all local data anytime in Profile.
+          </p>
+        </details>
+        <details>
+          <summary>Which languages and Bible editions does Selaora support?</summary>
+          <p>
+            Selaora supports 38 production interface languages (with 6 core languages bundled offline and 32 additional
+            language packs downloadable in-app) plus an independent Bible translation picker across 39 verified offline
+            Scripture editions.
+          </p>
+        </details>
+        <details>
+          <summary>Can I read the Bible offline?</summary>
+          <p>
+            Yes. Six bundled Bible translations work out of the box with no internet connection, and any additional
+            verified Scripture pack you download stays cached locally for offline reading.
+          </p>
+        </details>
+        <details>
+          <summary>What does Selaora Plus unlock?</summary>
+          <p>
+            Selaora Plus unlocks the full library of guided and sleep prayers, all reading plans (including the 365-day
+            Bible plan), and journal export, managed directly through Google Play.
+          </p>
+        </details>
+      </section>
+
+      <section aria-labelledby="legal-heading">
+        <h2 id="legal-heading">Privacy, Data &amp; Documentation</h2>
+        <div class="links">
+          <a class="link-card" href="privacy/">
+            <strong>Privacy Policy</strong>
+            <span>How Selaora stores data locally, handles EEA ad-measurement consent, and protects your journal.</span>
+          </a>
+          <a class="link-card" href="delete-account/">
+            <strong>Data Deletion</strong>
+            <span>Delete local app data directly inside Profile or submit a support deletion request.</span>
+          </a>
+          <a class="link-card" href="llms.txt">
+            <strong>App Summary (llms.txt)</strong>
+            <span>Concise structured overview of Selaora's features, supported languages, and privacy posture.</span>
+          </a>
+        </div>
+      </section>
+
+      <footer>
+        © 2026 CEY Studio · Support:
+        <a href="mailto:dehbkoclugu@gmail.com">dehbkoclugu@gmail.com</a> · Package ID:
+        <code>com.lumen.dailyprayer</code>
+      </footer>
     </main>
   </body>
 </html>
