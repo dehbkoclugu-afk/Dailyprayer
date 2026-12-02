@@ -8,6 +8,7 @@ on:
     paths:
       - 'docs/index.html'
       - 'docs/privacy/**'
+      - 'docs/terms/**'
       - 'docs/delete-account/**'
       - 'docs/robots.txt'
       - 'docs/sitemap.xml'

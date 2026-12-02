@@ -7,6 +7,7 @@
 - **Platform:** Android (Google Play: https://play.google.com/store/apps/details?id=com.lumen.dailyprayer)
 - **Website:** https://dehbkoclugu-afk.github.io/Dailyprayer/
 - **Privacy Policy:** https://dehbkoclugu-afk.github.io/Dailyprayer/privacy/
+- **Terms of Service:** https://dehbkoclugu-afk.github.io/Dailyprayer/terms/
 - **Data Deletion:** https://dehbkoclugu-afk.github.io/Dailyprayer/delete-account/
 - **Business Model:** Free core experience (Verse of the Day, daily devotional, offline Bible reader, bookmarks/highlights, local faith journal, 7-day plans) with optional **Selaora Plus** subscription for full guided/sleep prayer audio/text library, all reading plans, and JSON journal export. No third-party ads.
 
