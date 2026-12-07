@@ -19,6 +19,9 @@
       "package": "com.lumen.dailyprayer",
       "allowBackup": false,
       "predictiveBackGestureEnabled": true,
+      "permissions": [
+        "com.google.android.gms.permission.AD_ID"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#070C18"
@@ -82,7 +85,7 @@
           "clientToken": "af4ef7bece1792b25d3d246b4cf47db7",
           "displayName": "Selaora Daily Prayer",
           "scheme": "fb1797413218016293",
-          "isAutoInitEnabled": false,
+          "isAutoInitEnabled": true,
           "autoLogAppEventsEnabled": false,
           "advertiserIDCollectionEnabled": false,
           "iosUserTrackingPermission": false

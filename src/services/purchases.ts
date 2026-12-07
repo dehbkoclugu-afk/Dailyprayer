@@ -6,7 +6,9 @@ import { Linking, Platform } from 'react-native';
 import Constants from 'expo-constants';
 import type { CustomerInfo, PurchasesPackage } from 'react-native-purchases';
 import { useEntitlementStore } from '@/state/useEntitlementStore';
+import { useUserStore } from '@/state/useUserStore';
 import { reportError } from '@/lib/reportError';
+import { logMetaPurchase } from './metaSdk';
 import {
   classifyPurchaseError,
   entitlementSnapshot,
@@ -188,7 +190,17 @@ export async function purchase(planId: PlanId): Promise<PurchaseResult> {
     const pkg = packages.get(planId);
     if (!pkg) return { status: 'unavailable' };
     const { customerInfo } = await rc.purchasePackage(pkg);
-    return applyCustomerInfo(customerInfo) ? { status: 'purchased' } : { status: 'failed' };
+    if (!applyCustomerInfo(customerInfo)) return { status: 'failed' };
+    const isTrial = entitlementIds.some(
+      (id) => customerInfo.entitlements.active[id]?.periodType === 'TRIAL',
+    );
+    void logMetaPurchase(useUserStore.getState().adMeasurementEnabled, {
+      planId,
+      price: pkg.product.price,
+      currencyCode: pkg.product.currencyCode,
+      isTrial,
+    });
+    return { status: 'purchased' };
   } catch (error) {
     return { status: classifyPurchaseError(error) };
   }
