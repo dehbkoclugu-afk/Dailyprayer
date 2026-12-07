@@ -22,3 +22,38 @@ export function resolveAdMeasurementEnabled(
   if (typeof preference === 'boolean') return preference;
   return !isEeaRegion(regionCode);
 }
+
+export interface MetaPurchaseInput {
+  planId: 'monthly' | 'annual' | 'lifetime';
+  price: number;
+  currencyCode: string;
+  isTrial: boolean;
+}
+
+export type MetaPurchaseEvent =
+  | { type: 'purchase'; value: number; currency: string; contentId: string }
+  | { type: 'event'; name: 'StartTrial' | 'Subscribe'; value: number; currency: string; contentId: string };
+
+/** Map a completed store purchase or free trial to the Meta App Events disclosed in legal.ts. */
+export function buildMetaPurchaseEvents(input: MetaPurchaseInput): MetaPurchaseEvent[] {
+  const currency = input.currencyCode.trim().toUpperCase();
+  if (!Number.isFinite(input.price) || input.price < 0 || !currency) return [];
+  if (input.isTrial) {
+    return [{ type: 'event', name: 'StartTrial', value: input.price, currency, contentId: input.planId }];
+  }
+  if (input.planId === 'lifetime') {
+    return [{ type: 'purchase', value: input.price, currency, contentId: input.planId }];
+  }
+  return [
+    { type: 'purchase', value: input.price, currency, contentId: input.planId },
+    { type: 'event', name: 'Subscribe', value: input.price, currency, contentId: input.planId },
+  ];
+}
+
+/** True only when the native Meta SDK module isn't linked (Expo Go / Node tests). */
+export function isMissingNativeModuleError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  return /Cannot find native module|NativeModule|null is not an object|undefined is not an object|Cannot read propert/i.test(
+    message,
+  );
+}
