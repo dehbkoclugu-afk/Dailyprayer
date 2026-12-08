@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { injectMetaAndroidInit } = require('../plugins/withMetaAndroidInit.js');
+const { injectMetaAndroidInit, injectMetaGradleDependency } = require('../plugins/withMetaAndroidInit.js');
 
 test('injects EEA-aware Meta SDK cold-start initialization into Kotlin MainApplication', () => {
   const sample = `package com.lumen.dailyprayer
@@ -34,4 +34,15 @@ public class MainApplication extends Application {
   assert.match(updated, /SELAORA_META_SDK_INIT/);
   assert.match(updated, /com\.facebook\.FacebookSdk\.fullyInitialize\(\);/);
   assert.equal(injectMetaAndroidInit(updated, 'java'), updated);
+});
+
+test('adds facebook-android-sdk compile dependency to app/build.gradle idempotently', () => {
+  const sample = `android {
+}
+dependencies {
+    implementation("com.facebook.react:react-android")
+}`;
+  const updated = injectMetaGradleDependency(sample);
+  assert.match(updated, /implementation\("com\.facebook\.android:facebook-android-sdk:18\.\+"\)/);
+  assert.equal(injectMetaGradleDependency(updated), updated);
 });
