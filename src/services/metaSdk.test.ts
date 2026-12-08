@@ -5,6 +5,7 @@ import {
   isEeaRegion,
   isMissingNativeModuleError,
   resolveAdMeasurementEnabled,
+  resolveIosMetaTrackingState,
 } from './metaSdk.logic.ts';
 
 test('recognizes EEA, UK, and Swiss region codes case-insensitively', () => {
@@ -52,4 +53,31 @@ test('maps trials, subscriptions, and lifetime purchases to Meta App Events', ()
 test('distinguishes missing native module errors from real runtime errors', () => {
   assert.equal(isMissingNativeModuleError(new Error('Cannot find native module FBSettings')), true);
   assert.equal(isMissingNativeModuleError(new Error('Facebook SDK app ID is missing')), false);
+});
+
+test('enforces iOS ATT before enabling Meta advertiser tracking and IDFA', () => {
+  assert.deepEqual(resolveIosMetaTrackingState(false, 'granted'), {
+    shouldPromptAtt: false,
+    advertiserTrackingEnabled: false,
+    advertiserIdCollectionEnabled: false,
+    autoLogAppEventsEnabled: false,
+  });
+  assert.deepEqual(resolveIosMetaTrackingState(true, 'undetermined'), {
+    shouldPromptAtt: true,
+    advertiserTrackingEnabled: false,
+    advertiserIdCollectionEnabled: false,
+    autoLogAppEventsEnabled: true,
+  });
+  assert.deepEqual(resolveIosMetaTrackingState(true, 'denied'), {
+    shouldPromptAtt: false,
+    advertiserTrackingEnabled: false,
+    advertiserIdCollectionEnabled: false,
+    autoLogAppEventsEnabled: true,
+  });
+  assert.deepEqual(resolveIosMetaTrackingState(true, 'granted'), {
+    shouldPromptAtt: false,
+    advertiserTrackingEnabled: true,
+    advertiserIdCollectionEnabled: true,
+    autoLogAppEventsEnabled: true,
+  });
 });
