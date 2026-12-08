@@ -57,3 +57,37 @@ export function isMissingNativeModuleError(error: unknown): boolean {
     message,
   );
 }
+
+export type IosTrackingStatus = 'granted' | 'denied' | 'undetermined' | 'restricted' | 'unavailable';
+
+export interface IosMetaTrackingState {
+  shouldPromptAtt: boolean;
+  advertiserTrackingEnabled: boolean;
+  advertiserIdCollectionEnabled: boolean;
+  autoLogAppEventsEnabled: boolean;
+}
+
+/**
+ * Resolve iOS ATT & Meta SDK flags. On iOS, IDFA / ATE are enabled only when
+ * both in-app ad measurement is active and Apple's ATT prompt is granted.
+ */
+export function resolveIosMetaTrackingState(
+  adMeasurementEnabled: boolean,
+  attStatus: IosTrackingStatus,
+): IosMetaTrackingState {
+  if (!adMeasurementEnabled) {
+    return {
+      shouldPromptAtt: false,
+      advertiserTrackingEnabled: false,
+      advertiserIdCollectionEnabled: false,
+      autoLogAppEventsEnabled: false,
+    };
+  }
+  const granted = attStatus === 'granted';
+  return {
+    shouldPromptAtt: attStatus === 'undetermined',
+    advertiserTrackingEnabled: granted,
+    advertiserIdCollectionEnabled: granted,
+    autoLogAppEventsEnabled: true,
+  };
+}
