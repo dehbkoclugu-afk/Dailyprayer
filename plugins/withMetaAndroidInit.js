@@ -1,6 +1,11 @@
-const { createRunOncePlugin, withMainApplication } = require('@expo/config-plugins');
+const {
+  createRunOncePlugin,
+  withAppBuildGradle,
+  withMainApplication,
+} = require('@expo/config-plugins');
 
 const MARKER = 'SELAORA_META_SDK_INIT';
+const GRADLE_DEP = 'implementation("com.facebook.android:facebook-android-sdk:18.+")';
 
 const KOTLIN_SNIPPET = `    // ${MARKER}
     try {
@@ -66,16 +71,31 @@ function injectMetaAndroidInit(contents, language) {
   return contents.replace(pattern, `$1\n${snippet}`);
 }
 
-const withMetaAndroidInit = (config) =>
-  withMainApplication(config, (modConfig) => {
+function injectMetaGradleDependency(contents) {
+  if (contents.includes('com.facebook.android:facebook-android-sdk')) return contents;
+  const pattern = /(dependencies\s*\{)/;
+  if (!pattern.test(contents)) {
+    throw new Error('withMetaAndroidInit: could not locate dependencies block in app/build.gradle');
+  }
+  return contents.replace(pattern, `$1\n    ${GRADLE_DEP}`);
+}
+
+const withMetaAndroidInit = (config) => {
+  config = withAppBuildGradle(config, (modConfig) => {
+    modConfig.modResults.contents = injectMetaGradleDependency(modConfig.modResults.contents);
+    return modConfig;
+  });
+  return withMainApplication(config, (modConfig) => {
     modConfig.modResults.contents = injectMetaAndroidInit(
       modConfig.modResults.contents,
       modConfig.modResults.language,
     );
     return modConfig;
   });
+};
 
 const plugin = createRunOncePlugin(withMetaAndroidInit, 'with-meta-android-init', '1.0.0');
 plugin.injectMetaAndroidInit = injectMetaAndroidInit;
+plugin.injectMetaGradleDependency = injectMetaGradleDependency;
 
 module.exports = plugin;
