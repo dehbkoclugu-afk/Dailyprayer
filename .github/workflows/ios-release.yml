@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   ios-compile-check:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       EXPO_PUBLIC_REVENUECAT_IOS_KEY: ${{ secrets.EXPO_PUBLIC_REVENUECAT_IOS_KEY }}
@@ -22,6 +22,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select latest installed Xcode
+        run: |
+          LATEST_XCODE="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
+          sudo xcode-select -s "$LATEST_XCODE"
+          xcodebuild -version
+          swift --version
 
       - uses: actions/setup-node@v4
         with:
