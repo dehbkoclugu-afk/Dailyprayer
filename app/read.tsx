@@ -21,7 +21,7 @@ import { fonts, scaledType, type as ty } from '@/theme/typography';
 import { radius, spacing } from '@/theme/tokens';
 import { HIGHLIGHT_TINT } from '@/theme/highlights';
 import { useReaderTheme } from '@/theme/reading';
-import type { FullBook } from '@/data/bibleFull';
+import { getBibleSource, type FullBook } from '@/data/bibleFull';
 import { findBookIndex, findVerseIndex, highlightKey, resolveReaderTarget } from '@/data/bibleNav';
 import { useBible } from '@/hooks/useBible';
 import { goBack } from '@/lib/navigation';
@@ -44,6 +44,7 @@ import { accessibleVerseLabel } from '@/lib/accessibility';
 import { isExpandedLayout } from '@/lib/adaptiveLayout';
 import { newTestamentStart, testamentLabels } from '@/lib/scriptureNavigation';
 
+import { ScriptureAudioBible } from '@/components/ScriptureAudioBible';
 import { ScriptureGate } from '@/components/ScriptureGate';
 
 export default function Read() {
@@ -386,6 +387,7 @@ function Reader({ bible }: { bible: FullBook[] }) {
             <Text style={{ ...scaledType('titleLarge', fontScale), color: rt.ink, marginTop: 4, textAlign: scriptureRtl ? 'right' : 'left', writingDirection: scriptureRtl ? 'rtl' : 'ltr' }}>
               {bk.name}
             </Text>
+            <ScriptureAudioBible edition={getBibleSource(scriptureLocale).edition} book={bIdx} chapter={cIdx} palette={rt} />
             {showGestureHint ? (
               <View accessibilityRole="summary" style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg, padding: spacing.md, borderRadius: radius.inner, backgroundColor: rt.goldSoft, borderWidth: 1, borderColor: rt.gold }}>
                 <View style={{ flex: 1, gap: spacing.xs }}>

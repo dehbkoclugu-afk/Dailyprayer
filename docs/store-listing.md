@@ -32,7 +32,7 @@ Every day, Selaora gives you:
 
 Listen to guided prayers using a compatible voice on your device.
 
-Read the Bible offline, search across all 66 books, highlight verses that speak to you, and follow reading plans from a 7-day reset to the whole Bible in a year. Supports 38 UI languages with an independent Bible translation selector.
+Read the Bible offline, search across all 66 books, highlight verses that speak to you, and follow reading plans from a 7-day reset to the whole Bible in a year. Supports 38 UI languages with an independent Bible translation selector. With Plus and an internet connection, listen to Bible chapters in five supported editions.
 
 Selaora is calm by design — no ads, no noise, no account required. Just scripture, prayer, and space to breathe.
 
@@ -65,7 +65,7 @@ Her gün Selaora sana şunları sunar:
 
 Cihazında uygun bir Türkçe ses varsa rehberli duaları dinleyebilirsin.
 
-Kutsal Kitap'ı çevrimdışı oku, 66 kitabın tamamında arama yap, sana dokunan ayetleri vurgula ve 7 günlük bir başlangıçtan bir yılda tüm Kutsal Kitap'a uzanan okuma planlarını takip et. 38 arayüz dili ve bağımsız Kutsal Kitap çeviri seçimi sunar.
+Kutsal Kitap'ı çevrimdışı oku, 66 kitabın tamamında arama yap, sana dokunan ayetleri vurgula ve 7 günlük bir başlangıçtan bir yılda tüm Kutsal Kitap'a uzanan okuma planlarını takip et. 38 arayüz dili ve bağımsız Kutsal Kitap çeviri seçimi sunar. Plus ile Türkçe YTC dahil beş çeviride Kutsal Kitap bölümlerini internet üzerinden dinle.
 
 Selaora tasarım gereği sakindir — reklam yok, hesap zorunluluğu yok, gürültü yok. Yalnızca kutsal metin, dua ve nefes alacak alan.
 
@@ -94,7 +94,7 @@ Cada día, Selaora te ofrece:
 
 Escucha las oraciones guiadas con una voz compatible de tu dispositivo.
 
-Lee la Biblia sin conexión, busca entre los 66 libros, resalta versículos y sigue planes de lectura desde 7 días hasta toda la Biblia en un año, con soporte en 38 idiomas.
+Lee la Biblia sin conexión, busca entre los 66 libros, resalta versículos y sigue planes de lectura desde 7 días hasta toda la Biblia en un año, con soporte en 38 idiomas. Con Plus y conexión a internet, escucha los capítulos de cinco traducciones, incluida la Reina-Valera 1909.
 
 Selaora es sereno por diseño — sin anuncios, sin cuentas obligatorias, sin ruido.
 
@@ -123,7 +123,7 @@ Todos os dias, o Selaora oferece:
 
 Ouça orações offline em português do Brasil. Com o Selaora Plus, escolha a versão curta ou a de três minutos das orações para dormir. Use o temporizador para repetir a oração por 5, 10, 15 ou 30 minutos.
 
-Leia a Bíblia offline, pesquise nos 66 livros, destaque versículos e siga planos de leitura de 7 dias até a Bíblia inteira em um ano, com suporte a 38 idiomas.
+Leia a Bíblia offline, pesquise nos 66 livros, destaque versículos e siga planos de leitura de 7 dias até a Bíblia inteira em um ano, com suporte a 38 idiomas. Com o Plus e uma conexão à internet, ouça capítulos em cinco traduções disponíveis em inglês, espanhol, turco, francês e alemão.
 
 Selaora é sereno por design — sem anúncios, sem necessidade de conta, sem ruído.
 
@@ -152,7 +152,7 @@ Chaque jour, Selaora vous offre :
 
 Écoutez les prières guidées avec une voix compatible sur votre appareil.
 
-Lisez la Bible hors ligne, recherchez dans les 66 livres, surlignez des versets et suivez des plans de lecture de 7 jours à toute la Bible en un an, avec 38 langues d'interface.
+Lisez la Bible hors ligne, recherchez dans les 66 livres, surlignez des versets et suivez des plans de lecture de 7 jours à toute la Bible en un an, avec 38 langues d'interface. Avec Plus et une connexion Internet, écoutez les chapitres dans cinq traductions, dont Louis Segond 1910 après téléchargement du texte.
 
 Selaora est apaisant par nature — sans publicité, sans compte requis, sans bruit.
 
@@ -181,7 +181,7 @@ Jeden Tag schenkt dir Selaora:
 
 Höre geführte Gebete mit einer passenden Stimme auf deinem Gerät.
 
-Lies die Bibel offline, durchsuche alle 66 Bücher, markiere Verse und folge Leseplänen vom 7-Tage-Neustart bis zur ganzen Bibel in einem Jahr — mit 38 Sprachen.
+Lies die Bibel offline, durchsuche alle 66 Bücher, markiere Verse und folge Leseplänen vom 7-Tage-Neustart bis zur ganzen Bibel in einem Jahr — mit 38 Sprachen. Mit Plus und einer Internetverbindung kannst du Kapitel aus fünf Übersetzungen anhören, darunter die Lutherbibel 1912.
 
 Selaora ist von Grund auf ruhig — keine Werbung, kein Konto nötig, kein Lärm.
 

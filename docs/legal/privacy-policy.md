@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-13_
 
 Selaora ("the app", "we") is built to respect your privacy. This policy explains
 what the app does and does not do with your information.
@@ -71,7 +71,12 @@ iOS, the advertising ID is shared only if you allow tracking. See Meta's privacy
 policy at facebook.com/privacy/policy.
 
 ## Downloads and network requests
-Selaora works offline. It connects to the internet only to:
+Reading downloaded text works offline. Selaora connects to the internet to:
+- stream a Bible chapter when you choose Listen. Depending on the edition,
+  eBible.org, PublicDomainAudioBibles.com, Sermon-Online or Internet Archive
+  and their delivery servers receive your IP address and the requested audio
+  file or catalog. The file address can identify the book and chapter.
+  Selaora does not send your journal or reading history to these providers.
 - download optional Bible editions and language packs you choose, from our
   public release page on GitHub (github.com). Like any web request, GitHub
   receives your IP address and basic device/network information; the request

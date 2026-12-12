@@ -8,7 +8,7 @@
  * Entity: Umut Ceylan · Contact: dehbkoclugu@gmail.com · Governing law: Turkey.
  * Have a lawyer review before publishing.
  */
-export const LEGAL_LAST_UPDATED = '2026-12-01';
+export const LEGAL_LAST_UPDATED = '2026-12-13';
 const TERMS_LAST_UPDATED = '2026-08-08';
 
 export const PRIVACY_POLICY = `# Privacy Policy
@@ -84,7 +84,12 @@ iOS, the advertising ID is shared only if you allow tracking. See Meta's privacy
 policy at facebook.com/privacy/policy.
 
 ## Downloads and network requests
-Selaora works offline. It connects to the internet only to:
+Reading downloaded text works offline. Selaora connects to the internet to:
+- stream a Bible chapter when you choose Listen. Depending on the edition,
+  eBible.org, PublicDomainAudioBibles.com, Sermon-Online or Internet Archive
+  and their delivery servers receive your IP address and the requested audio
+  file or catalog. The file address can identify the book and chapter.
+  Selaora does not send your journal or reading history to these providers.
 - download optional Bible editions and language packs you choose, from our
   public release page on GitHub (github.com). Like any web request, GitHub
   receives your IP address and basic device/network information; the request

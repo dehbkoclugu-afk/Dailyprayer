@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './legal.ts';
+import { LEGAL_LAST_UPDATED, PRIVACY_POLICY, TERMS_OF_SERVICE } from './legal.ts';
 
 test('Terms disclose global Scripture sourcing and sensitive rights limits', () => {
   assert.match(TERMS_OF_SERVICE, /40 checksum-pinned source\s+editions/);
@@ -33,7 +33,11 @@ test('hosted privacy HTML renders wrapped bullets cleanly without raw markdown',
 
 test('hosted privacy markdown mirrors current policy and Meta disclosure', () => {
   const hostedMd = readFileSync('docs/legal/privacy-policy.md', 'utf8');
-  assert.match(hostedMd, /Last updated: 2026-12-01/);
+  assert.ok(hostedMd.includes(`Last updated: ${LEGAL_LAST_UPDATED}`));
+  for (const policy of [hostedMd, PRIVACY_POLICY]) {
+    assert.match(policy, /stream a Bible chapter/);
+    assert.match(policy, /book and chapter/);
+  }
   assert.match(hostedMd, /Advertising measurement \(Meta\)/);
   assert.match(PRIVACY_POLICY, /Export my data/);
 });
