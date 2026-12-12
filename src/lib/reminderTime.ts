@@ -26,12 +26,13 @@ export function displayReminderTime(value: string, locale: string): string {
 const DEFAULT_EVENING = { hour: 20, minute: 30 };
 
 /** Evening nudge time: 20:30, or an hour after a late reminder so it never comes first. */
-export function eveningNudgeTime(reminder: string | null): { hour: number; minute: number } {
+export function eveningNudgeTime(reminder: string | null): { hour: number; minute: number } | null {
   const parsed = parseStoredReminderTime(reminder);
   if (!parsed) return DEFAULT_EVENING;
   const reminderMinutes = parsed.hour * 60 + parsed.minute;
   const defaultMinutes = DEFAULT_EVENING.hour * 60 + DEFAULT_EVENING.minute;
   if (reminderMinutes < defaultMinutes) return DEFAULT_EVENING;
+  if (reminderMinutes >= 23 * 60) return null;
   const nudge = Math.min(reminderMinutes + 60, 23 * 60);
   return { hour: Math.floor(nudge / 60), minute: nudge % 60 };
 }

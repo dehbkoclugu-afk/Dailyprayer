@@ -51,27 +51,25 @@ test('references are unique within each language (no repeated days)', () => {
   }
 });
 
-test('German and French Psalms use English verse numbering (no superscription drift)', () => {
+test('daily cards use the local reader numbering and current PT/FR editions', () => {
   const at = (locale: 'de' | 'fr' | 'en' | 'tr' | 'es', index: number) => getVerses(locale)[index];
   const en = getVerses('en');
   const index = (reference: string) => en.findIndex((v) => v.reference === reference);
   assert.match(at('de', index('Psalm 46:10')).text, /^Seid stille/);
-  assert.match(at('fr', index('Psalm 46:10')).text, /^Cessez/);
+  assert.equal(at('de', index('Psalm 46:10')).reference, 'Psalm 46:11');
+  assert.equal(at('fr', index('Psalm 46:10')).reference, 'Psaume 46:11');
+  assert.match(at('fr', index('Psalm 46:10')).text, /^Arrêtez/);
+  assert.match(getVerses('pt')[index('Psalm 46:10')].text, /^“Aquietem-se/);
   assert.match(at('de', index('Psalm 23:1')).text, /^Der HERR ist mein Hirte/);
-  assert.match(at('fr', index('Psalm 42:11')).text, /^Pourquoi t'abats-tu/);
-  assert.match(at('fr', index('Psalm 30:5')).text, /^Car il n'y a qu'un moment/);
-  assert.match(at('fr', index('Psalm 30:11')).text, /^Tu as changé mon deuil en allégresse/);
+  assert.equal(at('fr', index('Psalm 42:11')).reference, 'Psaume 42:12');
+  assert.equal(at('fr', index('Psalm 30:5')).reference, 'Psaume 30:6');
+  assert.equal(at('fr', index('Psalm 30:11')).reference, 'Psaume 30:12');
   assert.match(at('tr', index('Psalm 23:1')).text, /^Yahve benim çobanımdır/);
   assert.match(at('tr', index('Psalm 46:1')).text, /^Tanrı sığınağımız/);
   assert.match(at('es', index('Psalm 23:1')).text, /^JEHOVÁ es mi pastor/);
   assert.match(at('es', index('Psalm 46:1')).text, /^DIOS es nuestro amparo/);
-  for (const locale of ['de', 'fr'] as const) {
-    for (const verse of getVerses(locale)) {
-      assert.doesNotMatch(
-        verse.text,
-        /^(Ein (Psalm|Lied)|Psaume (de|des)|Au maître-chantre|Cantique (de|des))/,
-        `${locale} ${verse.reference} starts with a Psalm superscription`,
-      );
-    }
+  // Some Segond headings are part of the numbered verse itself.
+  for (const verse of getVerses('de')) {
+    assert.doesNotMatch(verse.text, /^(Ein (Psalm|Lied)|Psalmlied|Ein güldenes Kleinod)/);
   }
 });

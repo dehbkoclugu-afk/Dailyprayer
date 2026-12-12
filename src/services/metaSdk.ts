@@ -63,13 +63,13 @@ async function resolveIosAttStatus(promptIfUndetermined: boolean): Promise<IosTr
   }
 }
 
-export async function syncMetaSdk(preference: boolean | null): Promise<void> {
+export async function syncMetaSdk(preference: boolean | null, allowAttPrompt = true): Promise<void> {
   if (Platform.OS === 'web') return;
   const enabled = resolveAdMeasurementEnabled(preference, getDeviceRegionCode());
   try {
     const { AppEventsLogger, Settings } = await import('react-native-fbsdk-next');
     if (Platform.OS === 'ios') {
-      const attStatus = enabled ? await resolveIosAttStatus(true) : 'denied';
+      const attStatus = enabled ? await resolveIosAttStatus(allowAttPrompt) : 'denied';
       const iosState = resolveIosMetaTrackingState(enabled, attStatus);
       await Settings.setAdvertiserTrackingEnabled(iosState.advertiserTrackingEnabled);
       Settings.setAdvertiserIDCollectionEnabled(iosState.advertiserIdCollectionEnabled);

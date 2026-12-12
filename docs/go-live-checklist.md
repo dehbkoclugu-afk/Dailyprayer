@@ -50,7 +50,9 @@ marked **[you]** need a human with accounts/credentials; **[code]** I can do.
 - [x] Unit tests pass (`npm test`) incl. scripture-integrity guard.
 - [x] Full flow bug-tested (onboarding → paywall → tabs, EN + TR, dark + light).
 - [ ] Re-run the flow on a physical device once art + purchases are wired.
-- [ ] Verify restore-purchases works.
+- [ ] Confirm purchase and restore on Play internal testing and TestFlight. Try cancellation, missing purchases and an offline launch followed by reconnection.
+- [ ] Run the [night prayer device checks](../src/assets/audio/pt/README.md#extended-night-readings) on Android and iOS.
+- [ ] Check a free prayer in pt-BR offline and a second language with and without a compatible system voice.
 - [ ] Verify reminders fire (grant notification permission, set a near time).
 
 ## 7. Post-launch — [you] + [code]
@@ -60,5 +62,5 @@ marked **[you]** need a human with accounts/credentials; **[code]** I can do.
 - [ ] Iterate copy/price from real numbers (targets in `docs/monetization.md`).
 
 ## What's NOT blocking launch (v1.1+)
-Audio narration for prayers, lock-screen widgets, AI "write my prayer" (needs a
+Lock-screen widgets, AI "write my prayer" (needs a
 serverless proxy), journal cloud sync, content in more translations.

@@ -31,7 +31,7 @@ test('ad measurement defaults off in EEA/UK/CH and respects explicit preference'
 test('maps trials, subscriptions, and lifetime purchases to Meta App Events', () => {
   assert.deepEqual(
     buildMetaPurchaseEvents({ planId: 'annual', price: 59.99, currencyCode: 'usd', isTrial: true }),
-    [{ type: 'event', name: 'StartTrial', value: 59.99, currency: 'USD', contentId: 'annual' }],
+    [{ type: 'event', name: 'StartTrial', value: 0, currency: 'USD', contentId: 'annual' }],
   );
   assert.deepEqual(
     buildMetaPurchaseEvents({ planId: 'monthly', price: 9.99, currencyCode: 'BRL', isTrial: false }),

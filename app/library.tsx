@@ -9,6 +9,7 @@ import { ArtSlot } from '@/components/ArtSlot';
 import { type as ty } from '@/theme/typography';
 import { radius, spacing } from '@/theme/tokens';
 import { HIGHLIGHT_SWATCH } from '@/theme/highlights';
+import { ScriptureGate, useEditionReady } from '@/components/ScriptureGate';
 import { getBible } from '@/data/bibleFull';
 import { findBookIndex, findVerseIndex, parseHighlightKey } from '@/data/bibleNav';
 import { truncate } from '@/lib/text';
@@ -42,6 +43,7 @@ export default function Library() {
   const { t: tr } = useT();
   const insets = useSafeAreaInsets();
   const scriptureLocale = useScriptureLocale();
+  const editionReady = useEditionReady(scriptureLocale);
   const [tab, setTab] = useState<Tab>('bookmarks');
 
   const bookmarks = useBookmarkStore((s) => s.bookmarks);
@@ -70,6 +72,7 @@ export default function Library() {
 
   // Highlights render from the edition the reader shows, in canonical order.
   const highlightRows = useMemo<Row[]>(() => {
+    if (!editionReady) return [];
     const bible = getBible(scriptureLocale);
     const rows: (Row & { order: [number, number, number] })[] = [];
     for (const [key, color] of Object.entries(marks)) {
@@ -96,7 +99,7 @@ export default function Library() {
     return rows.sort(
       (x, y) => x.order[0] - y.order[0] || x.order[1] - y.order[1] || x.order[2] - y.order[2],
     );
-  }, [marks, scriptureLocale]);
+  }, [marks, scriptureLocale, editionReady]);
 
   const journalRows = useMemo<Row[]>(() => journalEntries.map((entry) => ({
     key: `j:${entry.id}`,
@@ -109,11 +112,16 @@ export default function Library() {
   })), [journalEntries]);
 
   // Every removal can be undone from the toast.
-  const removeRow = (item: Row) => {
+  const removeRow = async (item: Row) => {
     if (item.journalId) {
       const entry = journalEntries.find((candidate) => candidate.id === item.journalId);
-      removeJournal(item.journalId);
-      if (entry) toast(tr('a11y.deleteEntry'), tr('today.undo'), () => restoreJournal(entry));
+      const showError = () => toast(tr('error.title'));
+      try {
+        await removeJournal(item.journalId);
+        if (entry) toast(tr('a11y.deleteEntry'), tr('today.undo'), () => void restoreJournal(entry).catch(showError));
+      } catch {
+        showError();
+      }
       return;
     }
     if (item.markKey) {
@@ -128,6 +136,8 @@ export default function Library() {
     removeBookmark(removed);
     toast(tr('verse.bookmarkRemoved'), tr('today.undo'), () => restoreBookmark(removed));
   };
+
+  if (tab === 'highlights' && !editionReady) return <ScriptureGate>{null}</ScriptureGate>;
 
   const rows = tab === 'bookmarks' ? bookmarkRows : tab === 'highlights' ? highlightRows : journalRows;
 

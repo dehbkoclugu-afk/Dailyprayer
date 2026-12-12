@@ -43,12 +43,13 @@ function initialVerseFontStep(text: string) {
 
 interface Props {
   verse: DailyVerse;
+  compact?: boolean;
   onRead?: () => void;
   /** Swap the shown verse for another from the pool (optional affordance). */
   onShuffle?: () => void;
 }
 
-export function VerseCard({ verse, onRead, onShuffle }: Props) {
+export function VerseCard({ verse, compact = false, onRead, onShuffle }: Props) {
   const t = useTheme();
   const artwork = useArtwork();
   const dawn = artwork.scheme === 'dawn';
@@ -58,7 +59,7 @@ export function VerseCard({ verse, onRead, onShuffle }: Props) {
 
   /** Share the rendered card as an image (organic growth); text fallback on web/failure. */
   const share = async () => {
-    const text = `“${verse.text}”\n— ${verse.reference}\n\nSelaora 🕊`;
+    const text = `${verse.text}\n— ${verse.reference}\n\nSelaora 🕊`;
     try {
       if (Platform.OS !== 'web' && (await Sharing.isAvailableAsync())) {
         const uri = await captureRef(cardRef, { format: 'png', quality: 1 });
@@ -71,13 +72,13 @@ export function VerseCard({ verse, onRead, onShuffle }: Props) {
     Share.share({ message: text }).catch(() => {});
   };
 
+  const heightStyle = compact ? { minHeight: 264 } : { minHeight: 340 };
   const content = (
     <View
       style={{
         width: '100%',
-        minHeight: 340,
+        ...heightStyle,
         padding: spacing.lg,
-        paddingTop: spacing.xl,
         justifyContent: 'space-between',
       }}
     >
@@ -90,7 +91,7 @@ export function VerseCard({ verse, onRead, onShuffle }: Props) {
         {localeUpperCase(tr('today.verseOfDay'), locale)}
       </Text>
 
-      <View style={{ flexGrow: 1, justifyContent: 'center', marginTop: spacing.lg, marginBottom: spacing.md }}>
+      <View style={{ flexGrow: 1, justifyContent: 'center', marginTop: spacing.md, marginBottom: spacing.sm }}>
           <Text
             style={{
               ...verseType,
@@ -102,7 +103,7 @@ export function VerseCard({ verse, onRead, onShuffle }: Props) {
               textShadowRadius: 8,
             }}
           >
-            “{verse.text}”
+            {verse.text}
           </Text>
       </View>
 
@@ -151,10 +152,11 @@ export function VerseCard({ verse, onRead, onShuffle }: Props) {
     <Pressable
       ref={cardRef}
       onPress={onRead}
-      accessibilityRole="button"
-      accessibilityLabel={`${tr('today.verseOfDay')}, ${verse.reference}, ${verse.text}`}
+      accessible={Boolean(onRead)}
+      accessibilityRole={onRead ? 'button' : undefined}
+      accessibilityLabel={onRead ? `${tr('today.verseOfDay')}, ${verse.reference}, ${verse.text}` : undefined}
       style={[
-        { minHeight: 340, borderRadius: radius.hero, overflow: 'hidden' },
+        { ...heightStyle, borderRadius: radius.hero, overflow: 'hidden' },
         elevation.hero,
       ]}
     >
@@ -162,12 +164,12 @@ export function VerseCard({ verse, onRead, onShuffle }: Props) {
         id={VERSE_ART[verse.theme]}
         radius={radius.hero}
         scrim={dawn ? 'none' : 'strong'}
-        style={{ minHeight: 340 }}
+        style={heightStyle}
       >
         {dawn ? (
           <LinearGradient
             pointerEvents="none"
-            colors={['rgba(8,10,18,0.12)', 'rgba(8,10,18,0.42)', 'rgba(8,10,18,0.14)']}
+            colors={['rgba(13,16,28,0.65)', 'rgba(13,16,28,0.59)', 'rgba(13,16,28,0.72)']}
             locations={[0, 0.52, 1]}
             style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
           />

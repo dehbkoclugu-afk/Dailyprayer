@@ -39,7 +39,7 @@ export function buildMetaPurchaseEvents(input: MetaPurchaseInput): MetaPurchaseE
   const currency = input.currencyCode.trim().toUpperCase();
   if (!Number.isFinite(input.price) || input.price < 0 || !currency) return [];
   if (input.isTrial) {
-    return [{ type: 'event', name: 'StartTrial', value: input.price, currency, contentId: input.planId }];
+    return [{ type: 'event', name: 'StartTrial', value: 0, currency, contentId: input.planId }];
   }
   if (input.planId === 'lifetime') {
     return [{ type: 'purchase', value: input.price, currency, contentId: input.planId }];

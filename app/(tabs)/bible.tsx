@@ -21,7 +21,13 @@ import { useScriptureLocale } from '@/i18n/scripture';
 import { localeUpperCase } from '@/i18n/localeText';
 import { contentMaxWidth, expandedPaneWidth, foldablePaneGap, isExpandedLayout } from '@/lib/adaptiveLayout';
 
+import { ScriptureGate } from '@/components/ScriptureGate';
+
 export default function Bible() {
+  return <ScriptureGate tabbed><BibleContent /></ScriptureGate>;
+}
+
+function BibleContent() {
   const t = useTheme();
   const artwork = useArtwork();
   const dawn = artwork.scheme === 'dawn';
@@ -135,7 +141,7 @@ export default function Bible() {
               key={p.id}
               onPress={() =>
                 locked
-                  ? router.push('/paywall?from=plan')
+                  ? router.push({ pathname: '/paywall', params: { from: 'plan', item: p.id } })
                   : router.push({ pathname: '/plan/[id]', params: { id: p.id } })
               }
               accessibilityRole="button"

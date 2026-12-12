@@ -12,7 +12,9 @@ import { logMetaPurchase } from './metaSdk';
 import {
   classifyPurchaseError,
   entitlementSnapshot,
+  isCachedEntitlementValid,
   planIdForPackage,
+  freeTrial,
   type PlanId,
 } from './purchases.logic';
 
@@ -20,6 +22,7 @@ export type { PlanId } from './purchases.logic';
 
 export interface PurchasePlan {
   id: PlanId;
+  storePackage: PurchasesPackage | null;
   price: string;
   monthlyPrice: string | null;
   trialEligible: boolean;
@@ -40,9 +43,9 @@ export type PurchaseResult =
   | { status: 'failed' };
 
 const DEV_PLANS: PurchasePlan[] = [
-  { id: 'annual', price: '$59.99', monthlyPrice: '$4.99', trialEligible: true, trialDays: 7 },
-  { id: 'monthly', price: '$9.99', monthlyPrice: '$9.99', trialEligible: false, trialDays: null },
-  { id: 'lifetime', price: '$129.99', monthlyPrice: null, trialEligible: false, trialDays: null },
+  { storePackage: null, id: 'annual', price: '$59.99', monthlyPrice: '$4.99', trialEligible: true, trialDays: 7 },
+  { storePackage: null, id: 'monthly', price: '$9.99', monthlyPrice: '$9.99', trialEligible: false, trialDays: null },
+  { storePackage: null, id: 'lifetime', price: '$129.99', monthlyPrice: null, trialEligible: false, trialDays: null },
 ];
 
 const apiKey =
@@ -65,66 +68,52 @@ const entitlementIds = Array.from(
 
 let rc: typeof import('react-native-purchases').default | null = null;
 let initPromise: Promise<void> | null = null;
-const packages = new Map<PlanId, PurchasesPackage>();
 
-/** Apply RevenueCat's view of the entitlement and return whether Plus is active. */
+let revision = 0;
+let refreshPromise: Promise<void> | null = null;
+
+/** Do not let an expired SDK cache re-enable a lapsed offline subscription. */
 function applyCustomerInfo(info: CustomerInfo): boolean {
+  revision++;
   const snapshot = entitlementSnapshot(info.entitlements.active, entitlementIds);
-  useEntitlementStore.getState().setEntitlement(snapshot);
-  return snapshot.active;
+  const active = isCachedEntitlementValid(snapshot);
+  useEntitlementStore.getState().setEntitlement({ ...snapshot, active });
+  return active;
 }
 
-function trialDaysFor(pkg: PurchasesPackage): number | null {
-  const intro = pkg.product.introPrice;
-  if (intro?.price === 0) {
-    const multiplier = intro.periodUnit === 'DAY' ? 1 : intro.periodUnit === 'WEEK' ? 7 : null;
-    return multiplier ? intro.periodNumberOfUnits * intro.cycles * multiplier : null;
-  }
-
-  const freePhase = pkg.product.defaultOption?.freePhase;
-  if (!freePhase) return null;
-  const multiplier =
-    freePhase.billingPeriod.unit === 'DAY'
-      ? 1
-      : freePhase.billingPeriod.unit === 'WEEK'
-        ? 7
-        : null;
-  return multiplier
-    ? freePhase.billingPeriod.value * (freePhase.billingCycleCount ?? 1) * multiplier
-    : null;
-}
-
-/**
- * Configure RevenueCat once. Configuration failures are not cached, so the next
- * paywall visit retries; a failed customer-info refresh (e.g. offline launch)
- * keeps the SDK usable and only falls back to the cached, expiry-checked state.
- */
+/** Configure once. A slow customer-info read must not block restore or a catalog retry. */
 export function initPurchases(): Promise<void> {
   if (initPromise) return initPromise;
-  useEntitlementStore.getState().expireIfLapsed();
   initPromise = (async () => {
     if (!apiKey || Platform.OS === 'web') return;
-    if (!rc) {
-      try {
-        const Purchases = (await import('react-native-purchases')).default;
-        Purchases.configure({ apiKey });
-        Purchases.addCustomerInfoUpdateListener(applyCustomerInfo);
-        rc = Purchases;
-      } catch (error) {
-        initPromise = null;
-        throw error;
-      }
-    }
-    try {
-      applyCustomerInfo(await rc.getCustomerInfo());
-    } catch {
-      // Offline: the cached entitlement (already expiry-checked) stays in effect.
-    }
+    const Purchases = (await import('react-native-purchases')).default;
+    Purchases.configure({ apiKey });
+    Purchases.addCustomerInfoUpdateListener(applyCustomerInfo);
+    rc = Purchases;
   })().catch((error) => {
-    reportError(error, 'purchases-configure');
     initPromise = null;
+    reportError(error, 'purchases-configure');
   });
-  return initPromise ?? Promise.resolve();
+  return initPromise;
+}
+
+/** Recheck on foreground and paywall visits, including after an offline launch. */
+export function refreshPurchases(): Promise<void> {
+  useEntitlementStore.getState().expireIfLapsed();
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    await initPurchases();
+    if (!rc) return;
+    const before = revision;
+    try {
+      const info = await rc.getCustomerInfo();
+      // A restore, purchase or SDK listener may have supplied fresher data.
+      if (before === revision) applyCustomerInfo(info);
+    } catch {
+      useEntitlementStore.getState().expireIfLapsed();
+    }
+  })().finally(() => { refreshPromise = null; });
+  return refreshPromise;
 }
 
 export async function loadPlans(): Promise<PurchaseCatalog> {
@@ -135,40 +124,40 @@ export async function loadPlans(): Promise<PurchaseCatalog> {
       : { status: 'unavailable', plans: [], mock: false };
   }
 
+  void refreshPurchases();
   try {
     const offering = (await rc.getOfferings()).current;
     if (!offering) return { status: 'unavailable', plans: [], mock: false };
 
-    packages.clear();
+    const seen = new Set<PlanId>();
     const recognized = offering.availablePackages.flatMap((pkg) => {
       const id = planIdForPackage(pkg.packageType, pkg.identifier);
-      if (!id) return [];
-      packages.set(id, pkg);
+      if (!id || seen.has(id)) return [];
+      seen.add(id);
       return [{ id, pkg }];
     });
     if (recognized.length === 0) {
       return { status: 'unavailable', plans: [], mock: false };
     }
 
-    const eligibility: Record<string, { status: number }> = await rc
-      .checkTrialOrIntroductoryPriceEligibility(
-        recognized.map(({ pkg }) => pkg.product.identifier),
-      )
-      .catch(() => ({}));
+    const eligibility: Record<string, { status: number }> = Platform.OS === 'ios'
+      ? await rc.checkTrialOrIntroductoryPriceEligibility(
+          recognized.map(({ pkg }) => pkg.product.identifier),
+        ).catch(() => ({}))
+      : {};
 
     return {
       status: 'ready',
       mock: false,
       plans: recognized.map(({ id, pkg }) => {
-        const trialEligible =
-          eligibility[pkg.product.identifier]?.status ===
+        const eligible = eligibility[pkg.product.identifier]?.status ===
           rc!.INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE;
         return {
           id,
+          storePackage: pkg,
           price: pkg.product.priceString,
           monthlyPrice: pkg.product.pricePerMonthString,
-          trialEligible,
-          trialDays: trialEligible ? trialDaysFor(pkg) : null,
+          ...freeTrial(Platform.OS, pkg.product, eligible),
         };
       }),
     };
@@ -177,25 +166,28 @@ export async function loadPlans(): Promise<PurchaseCatalog> {
   }
 }
 
-export async function purchase(planId: PlanId): Promise<PurchaseResult> {
+export async function purchase(plan: PurchasePlan): Promise<PurchaseResult> {
   await initPurchases();
   if (!rc) {
-    if (!__DEV__) return { status: 'unavailable' };
+    if (!__DEV__ || !DEV_PLANS.includes(plan)) return { status: 'unavailable' };
     useEntitlementStore.getState().setEntitlement({ active: true, expiresAt: null });
     return { status: 'purchased' };
   }
 
   try {
-    if (!packages.has(planId)) await loadPlans();
-    const pkg = packages.get(planId);
+    // A timed-out request may resolve after a retry. Only charge the displayed offer.
+    const pkg = plan.storePackage;
     if (!pkg) return { status: 'unavailable' };
-    const { customerInfo } = await rc.purchasePackage(pkg);
+    const option = Platform.OS === 'android' ? pkg.product.defaultOption : null;
+    const { customerInfo } = option
+      ? await rc.purchaseSubscriptionOption(option)
+      : await rc.purchasePackage(pkg);
     if (!applyCustomerInfo(customerInfo)) return { status: 'failed' };
     const isTrial = entitlementIds.some(
       (id) => customerInfo.entitlements.active[id]?.periodType === 'TRIAL',
     );
     void logMetaPurchase(useUserStore.getState().adMeasurementEnabled, {
-      planId,
+      planId: plan.id,
       price: pkg.product.price,
       currencyCode: pkg.product.currencyCode,
       isTrial,

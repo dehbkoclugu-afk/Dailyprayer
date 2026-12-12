@@ -26,7 +26,13 @@ import { localeUpperCase } from '@/i18n/localeText';
 import { toast } from '@/state/useToastStore';
 import { TopAppBar } from '@/components/TopAppBar';
 
+import { ScriptureGate } from '@/components/ScriptureGate';
+
 export default function PlanDay() {
+  return <ScriptureGate><PlanDayContent /></ScriptureGate>;
+}
+
+function PlanDayContent() {
   const t = useTheme();
   const { t: tr, locale } = useT();
   const scriptureLocale = useScriptureLocale();
@@ -37,7 +43,7 @@ export default function PlanDay() {
   const progress = usePlanStore((s) => s.progress);
   const toggleDay = usePlanStore((s) => s.toggleDay);
   // Deep links can open a Plus plan directly; send those to the paywall.
-  const allowed = useRequirePlus(Boolean(plan?.plus), 'plan');
+  const allowed = useRequirePlus(Boolean(plan?.plus) && dayIdx != null, 'plan', plan?.id, dayIdx);
   const bible = useBible(scriptureLocale);
 
   if (!plan || dayIdx == null) return <InvalidRouteState />;

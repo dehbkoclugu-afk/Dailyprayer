@@ -42,4 +42,6 @@ test('evening nudge never fires before a late daily reminder', () => {
   assert.deepEqual(eveningNudgeTime(null), { hour: 20, minute: 30 });
   assert.deepEqual(eveningNudgeTime('21:00'), { hour: 22, minute: 0 });
   assert.deepEqual(eveningNudgeTime('22:45'), { hour: 23, minute: 0 });
+  assert.equal(eveningNudgeTime('23:00'), null);
+  assert.equal(eveningNudgeTime('23:55'), null);
 });

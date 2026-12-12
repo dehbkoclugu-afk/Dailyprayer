@@ -12,7 +12,13 @@ import { isHttpsScriptureUrl } from '@/data/scriptureSource';
 import { type as ty } from '@/theme/typography';
 import { radius, spacing } from '@/theme/tokens';
 
+import { ScriptureGate } from '@/components/ScriptureGate';
+
 export default function ScriptureSourceScreen() {
+  return <ScriptureGate><ScriptureSourceScreenContent /></ScriptureGate>;
+}
+
+function ScriptureSourceScreenContent() {
   const t = useTheme();
   const { t: tr, locale } = useT();
   const source = getBibleSource(useScriptureLocale());

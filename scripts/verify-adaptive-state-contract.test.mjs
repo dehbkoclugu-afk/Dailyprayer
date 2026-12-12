@@ -37,7 +37,9 @@ test('screen state matrix and code cover search, library, plan, paywall, notific
   assert.match(plan, /InvalidRouteState/);
   assert.match(paywall, /status === 'unavailable'/);
   assert.match(paywall, /restoreStatus === 'missing'/);
-  assert.match(profile, /Linking\.openSettings/);
+  assert.match(profile, /<ReminderControls/);
+  const reminders = await read('src/components/ReminderControls.tsx');
+  assert.match(reminders, /Linking\.openSettings/);
 });
 
 test('150 dp plan cards ship density-specific 1x and 2x artwork', async () => {

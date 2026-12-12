@@ -33,20 +33,20 @@
     },
     {
       "key": "goals",
-      "question": "O que você espera que cresça em você?",
-      "subtitle": "Escolha todas as que se aplicam.",
+      "question": "O que você busca na sua vida de oração?",
+      "subtitle": "Você pode escolher mais de uma opção.",
       "options": [
         {
           "value": "habit",
-          "label": "Um hábito diário de oração"
+          "label": "Criar o hábito de orar todos os dias"
         },
         {
           "value": "closer",
-          "label": "Sentir-me mais perto de Deus"
+          "label": "Me aproximar de Deus"
         },
         {
           "value": "peace",
-          "label": "Paz e menos ansiedade"
+          "label": "Encontrar paz nos momentos de ansiedade"
         },
         {
           "value": "sleep",
@@ -58,7 +58,7 @@
         },
         {
           "value": "gratitude",
-          "label": "Um coração grato"
+          "label": "Cultivar a gratidão"
         }
       ]
     },
@@ -114,20 +114,20 @@
     },
     {
       "key": "prayerTime",
-      "question": "Quando você gostaria de um lembrete diário?",
-      "subtitle": "Um lembrete gentil — nunca spam.",
+      "question": "Que horas você prefere orar?",
+      "subtitle": "Escolha um horário para o lembrete diário. Você pode mudar depois.",
       "options": [
         {
           "value": "07:30",
-          "label": "Manhã · 7:30"
+          "label": "Manhã · 7h30"
         },
         {
           "value": "12:30",
-          "label": "Meio-dia · 12:30"
+          "label": "Almoço · 12h30"
         },
         {
           "value": "21:00",
-          "label": "Noite · 21:00"
+          "label": "Noite · 21h"
         },
         {
           "value": "none",
@@ -139,40 +139,40 @@
   "prayers": [
     {
       "id": "morning-light",
-      "title": "Luz da Manhã",
+      "title": "Luz da manhã",
       "script": [
-        "Respire devagar… e solte. Antes que o dia lhe peça algo, esteja aqui.",
-        "Senhor, obrigado por esta manhã: pelo fôlego, por um novo começo.",
+        "Inspire devagar… e solte o ar. Reserve este instante para estar com Deus.",
+        "Senhor, agradeço por esta manhã, pelo ar que respiro e por poder recomeçar.",
         "Entrego-te as horas que virão: meu trabalho, minhas palavras, as pessoas que encontrarei.",
-        "Onde estou ansioso, sê a minha paz. Onde estou cansado, sê a minha força.",
+        "Na ansiedade, sê minha paz. No cansaço, sê minha força.",
         "Deixa-me atravessar este dia sem pressa, ciente de que estás perto. Amém."
       ]
     },
     {
       "id": "calm-the-storm",
-      "title": "Acalma a Tempestade",
+      "title": "Acalma a tempestade",
       "script": [
-        "Ponha a mão sobre o coração. Sinta-o bater: você está vivo e é sustentado.",
-        "Jesus, dormiste em meio a uma tempestade e a acalmaste com uma palavra. Fala à minha.",
-        "Nomeio a minha inquietação agora… e a coloco em tuas mãos.",
+        "Coloque a mão sobre o peito. Sinta seu coração bater. Deus está com você.",
+        "Jesus, com uma palavra acalmaste a tempestade. Acalma também meu coração.",
+        "Digo a ti o que me preocupa… e entrego tudo em tuas mãos.",
         "“Cala-te, aquieta-te.” Que essas palavras pousem sobre a minha mente como água serena.",
-        "Hoje não serei levado pelo medo. Sou levado por ti. Amém."
+        "Hoje, mesmo quando eu sentir medo, guia os meus passos. Amém."
       ]
     },
     {
       "id": "grateful-heart",
-      "title": "Um Coração Grato",
+      "title": "Um coração agradecido",
       "script": [
-        "Pense em algo bom de hoje, por menor que seja. Segure-o por um momento.",
-        "Pai, todo bom presente vem de ti. Obrigado.",
-        "Obrigado pelo que pedi e recebi, e por aquilo de que fui poupado.",
+        "Lembre-se de algo bom que aconteceu hoje. Reviva esse momento por alguns instantes.",
+        "Pai, tudo de bom vem de ti. Por isso, te agradeço.",
+        "Agradeço pelo que pedi e recebi e pelo que me poupaste de enfrentar.",
         "Ensina-me a notar a graça escondida nas horas comuns.",
-        "Que a gratidão seja a nota com que meu dia termina. Amém."
+        "Que eu termine este dia com gratidão. Amém."
       ]
     },
     {
       "id": "into-rest",
-      "title": "Ao Descanso",
+      "title": "Uma noite de paz",
       "script": [
         "Deixe o dia terminar. Você fez o que pôde, e isso basta.",
         "Senhor, ao me deitar, entrego ao teu cuidado o que ficou por terminar.",
@@ -183,20 +183,20 @@
     },
     {
       "id": "bless-my-family",
-      "title": "Abençoa a Minha Família",
+      "title": "Abençoa minha família",
       "script": [
         "Traga à mente os rostos da sua família, um por um.",
         "Pai, abençoa cada um: na saúde, no coração, na fé.",
-        "Cura o que está tenso entre nós; amolece o que se endureceu.",
+        "Ajuda-nos a conversar com calma e a ouvir uns aos outros.",
         "Faz do nosso lar um lugar de paciência e riso.",
         "Une-nos no teu amor. Amém."
       ]
     },
     {
       "id": "courage-for-today",
-      "title": "Coragem para Hoje",
+      "title": "Coragem para hoje",
       "script": [
-        "Fique ereto por um momento. Respire fundo.",
+        "Endireite a postura e respire fundo.",
         "Senhor, não me deste um espírito de medo, mas de poder, amor e equilíbrio.",
         "Dá-me coragem para a conversa, a tarefa, o passo que continuo evitando.",
         "Quando eu vacilar, lembra-me: tu vais adiante de mim.",
@@ -205,10 +205,10 @@
     },
     {
       "id": "gratitude-evening",
-      "title": "Contando as Dádivas",
+      "title": "Gratidão ao fim do dia",
       "script": [
-        "Deixe o dia repousar. Expire o que ele lhe pediu.",
-        "Pai, antes de nomear o que me falta, deixa-me nomear o que recebi.",
+        "Respire devagar. Ao soltar o ar, deixe para trás as preocupações do dia.",
+        "Pai, antes de pedir o que me falta, quero agradecer pelo que recebi.",
         "Obrigado pelas misericórdias comuns que quase deixei passar hoje.",
         "Obrigado pelas pessoas que tornam a minha vida mais calorosa.",
         "Um coração grato é um coração cheio. Enche o meu esta noite. Amém."
@@ -216,7 +216,7 @@
     },
     {
       "id": "still-waters",
-      "title": "Águas Tranquilas",
+      "title": "Águas tranquilas",
       "script": [
         "Abra as mãos. Que a sua respiração se acalme a cada linha.",
         "Pastor, tu me guias a águas tranquilas. Guia-me até lá agora.",
@@ -227,9 +227,9 @@
     },
     {
       "id": "morning-surrender",
-      "title": "Antes do Dia",
+      "title": "Antes de começar o dia",
       "script": [
-        "O dia ainda não se gastou. Recebe-o aqui, com Deus, antes de tudo.",
+        "Antes de começar as tarefas do dia, passe um momento com Deus.",
         "Senhor, este dia é teu antes de ser meu.",
         "Vai adiante de mim a cada sala em que eu entrar, a cada palavra que eu disser.",
         "Onde a pressa me tentar, ensina-me a caminhar.",
@@ -238,7 +238,7 @@
     },
     {
       "id": "peace-of-christ",
-      "title": "A Paz que Guarda",
+      "title": "A paz de Cristo",
       "script": [
         "Apoie os dois pés no chão. Você está aqui. Deus está aqui.",
         "Jesus, deixaste-nos a tua paz, não como o mundo a dá, mas real e profunda.",
@@ -249,18 +249,18 @@
     },
     {
       "id": "gratitude-morning",
-      "title": "Primeiro Obrigado",
+      "title": "Gratidão ao despertar",
       "script": [
-        "Antes da lista de tarefas, uma pausa. Um fôlego de gratidão.",
+        "Antes de pensar nas tarefas de hoje, respire fundo e agradeça.",
         "Pai, obrigado por me acordar para mais um dia de graça.",
         "Obrigado pelo fôlego, pela luz, por uma página em branco.",
         "Que a gratidão, e não a pressa, defina o tom da minha manhã.",
-        "Começo hoje grato. Amém."
+        "Começo este dia com gratidão. Amém."
       ]
     },
     {
       "id": "rest-for-the-weary",
-      "title": "Deixe Ir",
+      "title": "Descanso para quem está cansado",
       "script": [
         "O dia acabou. Você fez o que pôde, e isso basta.",
         "Senhor, entrego ao teu cuidado tudo o que ficou por terminar.",
@@ -271,9 +271,9 @@
     },
     {
       "id": "for-my-children",
-      "title": "Sobre os que Amo",
+      "title": "Por quem eu amo",
       "script": [
-        "Traga à mente cada pessoa que você ama. Segure o rosto dela por um momento.",
+        "Pense nas pessoas que você ama. Imagine o rosto de cada uma delas.",
         "Pai, cuida dos que me foram confiados.",
         "Guarda a sua saída e a sua entrada.",
         "Onde eu falhar com eles, que a tua graça cubra a falha.",
@@ -282,7 +282,7 @@
     },
     {
       "id": "strength-to-forgive",
-      "title": "Força para Perdoar",
+      "title": "Força para perdoar",
       "script": [
         "Respire. Isto é difícil, e Deus sabe disso.",
         "Senhor, tu me perdoaste a grande preço. Dá-me força para perdoar.",
@@ -293,7 +293,7 @@
     },
     {
       "id": "sleep-psalm",
-      "title": "Sob Suas Asas",
+      "title": "Sob tuas asas",
       "script": [
         "Sinta o peso do dia deixar os seus ombros.",
         "Aquele que habita no abrigo do Altíssimo descansará à sua sombra.",
@@ -304,20 +304,20 @@
     },
     {
       "id": "when-i-am-weak",
-      "title": "Quando Sou Fraco",
+      "title": "Quando me faltam forças",
       "script": [
-        "Aqui você não precisa fingir ser forte.",
+        "Aqui você pode admitir o cansaço.",
         "Senhor, disseste que o teu poder se aperfeiçoa na fraqueza.",
-        "Então aqui está a minha fraqueza: paro de escondê-la de ti.",
-        "Sê forte exatamente onde nada me resta.",
-        "A tua graça me basta. Isso é suficiente. Amém."
+        "Mostro a ti a minha fraqueza, sem esconder nada.",
+        "Sustenta-me quando me faltarem forças.",
+        "A tua graça me basta. Amém."
       ]
     },
     {
       "id": "thankful-in-hard-times",
-      "title": "Mesmo Agora, Obrigado",
+      "title": "Gratidão em tempos difíceis",
       "script": [
-        "Esta é uma gratidão mais difícil. Respire e permaneça sincero.",
+        "Às vezes é difícil agradecer. Respire e fale com Deus sobre o que sente.",
         "Pai, mesmo agora, nisto, procuro a tua mão.",
         "Obrigado por não me deixares sozinho nisso.",
         "Obrigado porque esta fase não é o fim da história.",

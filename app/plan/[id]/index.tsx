@@ -23,7 +23,13 @@ import { goBack } from '@/lib/navigation';
 import { useBible } from '@/hooks/useBible';
 import { useScriptureLocale } from '@/i18n/scripture';
 
+import { ScriptureGate } from '@/components/ScriptureGate';
+
 export default function PlanScreen() {
+  return <ScriptureGate><PlanScreenContent /></ScriptureGate>;
+}
+
+function PlanScreenContent() {
   const t = useTheme();
   const artwork = useArtwork();
   const dawn = artwork.scheme === 'dawn';
@@ -35,7 +41,7 @@ export default function PlanScreen() {
   const plan = usePlans().find((p) => p.id === planId);
   const progress = usePlanStore((s) => s.progress);
   // Deep links can open a Plus plan directly; send those to the paywall.
-  const allowed = useRequirePlus(Boolean(plan?.plus), 'plan');
+  const allowed = useRequirePlus(Boolean(plan?.plus), 'plan', plan?.id);
 
   if (!plan) return <InvalidRouteState />;
   if (!allowed) return <View style={{ flex: 1, backgroundColor: t.bg }} />;

@@ -56,7 +56,7 @@ export function StreakFlame({ count, litToday }: Props) {
   return (
     <View
       accessible
-      accessibilityLabel={`${new Intl.NumberFormat(locale).format(count)} ${tr('today.dayStreak')}${litToday ? `, ${tr('today.completed')}` : ''}`}
+      accessibilityLabel={`${new Intl.NumberFormat(locale).format(count)} ${locale === 'pt' && count === 1 ? 'dia seguido' : tr('today.dayStreak')}${litToday ? `, ${tr('today.completed')}` : ''}`}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
     >
       <Animated.View style={style}>
@@ -69,7 +69,7 @@ export function StreakFlame({ count, litToday }: Props) {
           fontVariant: ['tabular-nums'],
         }}
       >
-        {count}
+        {new Intl.NumberFormat(locale).format(count)}
       </Text>
     </View>
   );

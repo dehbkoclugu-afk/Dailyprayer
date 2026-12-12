@@ -22,6 +22,11 @@
       "evidence": ["src/data/legal.ts", "src/lib/localDataKeys.ts", "src/lib/localDataKeys.test.ts", "app/(tabs)/profile.tsx"]
     },
     {
+      "id": "prayer-audio",
+      "statement": "Brazilian Portuguese prayer recordings support offline and background playback. Other languages need a compatible device voice. The sleep timer supports 5, 10, 15 and 30 minutes.",
+      "evidence": ["src/assets/prayerAudio.ts", "src/hooks/usePrayerNarration.ts", "src/lib/prayerNarration.ts", "src/lib/sleepTimer.ts"]
+    },
+    {
       "id": "scripture-rights",
       "statement": "Every released Scripture edition is integrity-checked and retains edition-specific source and rights evidence.",
       "evidence": ["src/data/legal.ts", "scripts/verify-scripture-integrity.mjs", "scripts/verify-scripture-release-rights.mjs"]

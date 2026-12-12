@@ -26,9 +26,15 @@ import {
   type ScriptureSearchIndex,
 } from '@/lib/scriptureSearch';
 import { minimumQueryLength } from '@/lib/search';
+import { ScriptureGate } from '@/components/ScriptureGate';
+
 const MAX = 300;
 
 export default function Search() {
+  return <ScriptureGate><SearchContent /></ScriptureGate>;
+}
+
+function SearchContent() {
   const t = useTheme();
   const artwork = useArtwork();
   const { t: tr } = useT();

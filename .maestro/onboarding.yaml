@@ -1,30 +1,38 @@
-# End-to-end smoke flow (Maestro: https://maestro.mobile.dev).
-# Run against a dev build with the device language set to English:
-#   maestro test .maestro/onboarding.yaml
+# Android, English, clean install. Run with maestro test .maestro/onboarding.yaml
 appId: com.lumen.dailyprayer
 ---
 - launchApp:
     clearState: true
-- assertVisible: "Begin"
-- tapOn: "Begin"
+- scrollUntilVisible:
+    element: "Pray now"
+    direction: DOWN
+- tapOn: "Pray now"
+- tapOn: "Close prayer"
+- tapOn: "Pray now"
+- extendedWaitUntil:
+    visible: "Amen"
+    timeout: 65000
+- tapOn: "Amen"
+- tapOn: "Personalize my day"
 - tapOn: "Skip"
-- tapOn: "Just exploring"
-- tapOn: "Continue"
 - tapOn: "A daily prayer habit"
-- tapOn: "Continue"
-- tapOn: "Continue"  # affirmation
-- tapOn: "Anxiety or worry"
-- tapOn: "Continue"
-- tapOn: "Continue"  # affirmation
-- tapOn: "I’m just beginning"
+- scrollUntilVisible:
+    element: "Continue"
+    direction: DOWN
 - tapOn: "Continue"
 - tapOn: "No reminders"
+- scrollUntilVisible:
+    element: "Create my plan"
+    direction: DOWN
 - tapOn: "Create my plan"
-- extendedWaitUntil:
-    visible: "Your plan is ready.*"
-    timeout: 10000
-- tapOn: "Start my journey"
-- tapOn: "Close"
-- assertVisible: "Today"
-- tapOn: "Bible"
-- assertVisible: "Read the Bible"
+- assertVisible: "Your plan is ready.*"
+- scrollUntilVisible:
+    element: "Go to Today"
+    direction: DOWN
+- tapOn: "Go to Today"
+- assertVisible: "Today.*"
+- assertNotVisible: "Restore purchases"
+- launchApp:
+    stopApp: true
+- assertVisible: "Today.*"
+- assertNotVisible: "Pray now"

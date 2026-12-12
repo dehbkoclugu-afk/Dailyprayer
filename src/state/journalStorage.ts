@@ -11,7 +11,7 @@ import {
   safePersistStorage,
 } from '@/state/safePersistStorage';
 
-const JOURNAL_KEY = 'lumen-journal';
+export const JOURNAL_KEY = 'lumen-journal';
 const SECRET_KEY = 'lumen-journal-aes-v1';
 const PREFIX = 'aes-gcm-v1:';
 let operation = Promise.resolve();

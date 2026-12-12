@@ -5,7 +5,7 @@ import { clearJournalStorageForReset } from '@/state/journalStorage';
 import { clearAllUnreadableStorage } from '@/state/safePersistStorage';
 import { useBookmarkStore } from '@/state/useBookmarkStore';
 import { useHighlightStore } from '@/state/useHighlightStore';
-import { useJournalStore } from '@/state/useJournalStore';
+import { useJournalStore, waitForJournalWrites } from '@/state/useJournalStore';
 import { usePlanStore } from '@/state/usePlanStore';
 import { usePrayerStore } from '@/state/usePrayerStore';
 import { useReaderPrefsStore } from '@/state/useReaderPrefsStore';
@@ -32,6 +32,7 @@ const USER_DATA_STORES = [
 
 export async function clearLocalUserData(): Promise<void> {
   await disableReminders();
+  await waitForJournalWrites();
   // Release any unreadable-storage guards before resetting stores so persisted
   // cleanup does not reject on previously corrupted or key-missing payloads.
   await clearJournalStorageForReset();
@@ -51,6 +52,7 @@ export async function clearLocalUserData(): Promise<void> {
 
 /** Everything the user created, as portable JSON (journal, marks, plans, settings). */
 export function exportLocalUserData(): string {
+  if (useJournalStore.getState().locked) throw new Error('Journal unavailable for export');
   const { quiz, themePreference, language, scriptureLocale } = useUserStore.getState();
   const streak = useStreakStore.getState();
   return JSON.stringify(

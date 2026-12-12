@@ -2,6 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { usePrayers } from '@/data/prayers';
+import { usePlans } from '@/data/plans';
+import { prayerDuration } from '@/lib/prayerTiming';
+import { prayerArt } from '@/assets/registry';
 import { singleParam } from '@/lib/routeValidation';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '@/components/Screen';
@@ -10,7 +14,7 @@ import { ArtSlot } from '@/components/ArtSlot';
 import { useTheme } from '@/hooks/useTheme';
 import { useArtwork } from '@/hooks/useArtwork';
 import { type as ty } from '@/theme/typography';
-import { interaction, radius, spacing } from '@/theme/tokens';
+import { art, interaction, radius, spacing } from '@/theme/tokens';
 import {
   loadPlans,
   openSubscriptionManagement,
@@ -23,6 +27,7 @@ import {
 import { useT } from '@/i18n';
 import {
   resolvePaywallContext,
+  offerTarget,
   type BenefitId,
 } from '@/services/paywallContext.logic';
 import { isShortLayout } from '@/lib/adaptiveLayout';
@@ -39,7 +44,18 @@ export default function Paywall() {
   const { t: tr, locale } = useT();
   const { height, fontScale } = useWindowDimensions();
   const short = isShortLayout(height, fontScale);
-  const { from } = useLocalSearchParams<{ from?: string | string[] }>();
+  const { from, item, day } = useLocalSearchParams<{
+    from?: string | string[];
+    item?: string | string[];
+    day?: string | string[];
+  }>();
+  const target = offerTarget({ from, item, day }, usePrayers(), usePlans());
+  const preview = target?.kind === 'prayer'
+    ? target.content.script[0]
+    : target?.content.tagline;
+  const targetLabel = target?.kind === 'prayer'
+    ? `${target.content.title} · ${prayerDuration(target.content.script)}`
+    : target?.content.title;
   const paywallContext = resolvePaywallContext(from);
   const benefitStrings: Record<BenefitId, string> = {
     1: tr('paywall.b1'),
@@ -47,7 +63,7 @@ export default function Paywall() {
     3: tr('paywall.b3'),
     4: tr('paywall.b4'),
   };
-  const BENEFITS = paywallContext.benefits.map((id) => benefitStrings[id]);
+  const BENEFITS = paywallContext.benefits.slice(0, target ? 2 : 4).map((id) => benefitStrings[id]);
   const PLAN_TITLE: Record<PlanId, string> = {
     annual: tr('paywall.yearly'),
     monthly: tr('paywall.monthly'),
@@ -65,9 +81,12 @@ export default function Paywall() {
   const [pending, setPending] = useState(false);
   const [restoreStatus, setRestoreStatus] = useState<'idle' | 'busy' | 'found' | 'missing'>('idle');
   const isPlus = useEntitlementStore((s) => s.isPlus);
+  const processing = busy || pending || restoreStatus === 'busy';
+  const inFlight = useRef(false);
   const mounted = useRef(true);
-  useEffect(() => () => {
-    mounted.current = false;
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
   }, []);
 
   const loadCatalog = () => {
@@ -97,23 +116,25 @@ export default function Paywall() {
   const plans = catalog?.status === 'ready' ? catalog.plans : [];
   const selectedPlan = plans.find((p) => p.id === selected);
   const subcopy = (plan: PurchasePlan) => {
-    if (plan.id === 'annual' && plan.monthlyPrice) {
+    if (plan.id === 'annual') {
       const trialCopy = plan.trialEligible
         ? plan.trialDays === 7
           ? tr('paywall.trialCta')
           : tr('paywall.trialCtaGeneric')
         : null;
-      return `${plan.monthlyPrice}${tr('paywall.perMonth')}${trialCopy ? ` · ${trialCopy}` : ''}`;
+      const monthly = plan.monthlyPrice ? `${plan.monthlyPrice}${tr('paywall.perMonth')}` : '';
+      return [monthly, trialCopy].filter(Boolean).join(' · ');
     }
     return plan.id === 'monthly' ? tr('paywall.monthlySub') : tr('paywall.lifetimeSub');
   };
 
   const buy = async () => {
-    if (!selectedPlan || busy || pending) return;
+    if (!selectedPlan || processing || inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setPending(false);
     try {
-      const result = await purchase(selectedPlan.id);
+      const result = await purchase(selectedPlan);
       if (!mounted.current) return;
       if (result.status === 'purchased') setThanks(true);
       else if (result.status === 'pending') setPending(true);
@@ -125,13 +146,13 @@ export default function Paywall() {
     } catch {
       Alert.alert(tr('paywall.purchaseFailTitle'), tr('paywall.purchaseFailBody'));
     } finally {
+      inFlight.current = false;
       if (mounted.current) setBusy(false);
     }
   };
 
   const close = () => {
-    // The onboarding route is replaced by this paywall. Going "back" here can
-    // return to an earlier onboarding screen and trap people in the funnel.
+    // Old onboarding links have no underlying content to return to.
     if (singleParam(from) === 'onboarding') {
       router.replace('/(tabs)/today');
       return;
@@ -141,17 +162,23 @@ export default function Paywall() {
   };
 
   const restorePurchase = async () => {
-    if (restoreStatus === 'busy') return;
+    if (processing || inFlight.current) return;
+    inFlight.current = true;
     setRestoreStatus('busy');
     try {
       const restored = await restore();
       if (!mounted.current) return;
       setRestoreStatus(restored ? 'found' : 'missing');
       if (restored) setThanks(true);
+      else if (catalog?.status === 'unavailable') {
+        Alert.alert(tr('paywall.restoreMissingTitle'), tr('paywall.restoreMissing'));
+      }
     } catch {
       if (!mounted.current) return;
       setRestoreStatus('idle');
       Alert.alert(tr('paywall.restoreErrorTitle'), tr('paywall.restoreErrorBody'));
+    } finally {
+      inFlight.current = false;
     }
   };
 
@@ -165,10 +192,14 @@ export default function Paywall() {
     }
   };
 
-  if (thanks) {
-    // Post-purchase charity reframe + immediate value redemption.
+  const openUnlocked = () => {
+    if (target && isPlus) router.replace(target.route);
+    else close();
+  };
+
+  if (thanks && isPlus) {
     return (
-      <Screen scroll={false} style={{ justifyContent: 'center' }}>
+      <Screen style={{ flexGrow: 1, justifyContent: 'center' }}>
         <ArtSlot
           id="A9-thanks-sharing"
           height={180}
@@ -176,14 +207,14 @@ export default function Paywall() {
           style={{ width: 180, alignSelf: 'center', marginBottom: spacing.xl }}
         />
         <Text style={[ty.title, { color: t.ink, textAlign: 'center' }]}>
-{tr('paywall.thanksTitle')}
+          {tr('profile.plusActive')}
         </Text>
         <Text style={[ty.body, { color: t.inkSoft, marginTop: spacing.md, textAlign: 'center' }]}>
-{tr('paywall.thanksBody')}
+          {targetLabel ?? tr('profile.plusSub')}
         </Text>
         <PillButton
-          label={tr('paywall.thanksCta')}
-          onPress={() => router.replace('/(tabs)/today')}
+          label={target?.kind === 'prayer' ? tr('today.play') : tr('paywall.continue')}
+          onPress={openUnlocked}
           style={{ marginTop: spacing.xxl }}
         />
       </Screen>
@@ -194,7 +225,7 @@ export default function Paywall() {
   // and subscription management instead of a second purchase button.
   if (isPlus) {
     return (
-      <Screen scroll={false} style={{ justifyContent: 'center' }}>
+      <Screen style={{ flexGrow: 1, justifyContent: 'center' }}>
         <ArtSlot
           id="A9-thanks-sharing"
           height={160}
@@ -205,8 +236,15 @@ export default function Paywall() {
           {tr('profile.plusActive')}
         </Text>
         <Text style={[ty.body, { color: t.inkSoft, marginTop: spacing.md, textAlign: 'center' }]}>
-          {tr('profile.plusThanks')}
+          {targetLabel ?? tr('profile.plusSub')}
         </Text>
+        {target ? (
+          <PillButton
+            label={target.kind === 'prayer' ? tr('today.play') : tr('paywall.continue')}
+            onPress={openUnlocked}
+            style={{ marginTop: spacing.lg }}
+          />
+        ) : null}
         <PillButton
           label={tr('profile.manageSubscription')}
           onPress={() => {
@@ -236,21 +274,29 @@ export default function Paywall() {
 
   if (catalog.status === 'unavailable') {
     return (
-      <Screen scroll={false} style={{ justifyContent: 'center' }}>
+      <Screen style={{ flexGrow: 1, justifyContent: 'center' }}>
         <Text style={[ty.title, { color: t.ink, textAlign: 'center' }]}>
           {tr('error.title')}
         </Text>
         <Text style={[ty.body, { color: t.inkSoft, textAlign: 'center', marginTop: spacing.md }]}>
-          {tr('error.body')}
+          {tr('paywall.restoreErrorBody')}
         </Text>
-        <PillButton label={tr('paywall.retry')} onPress={refreshCatalog} style={{ marginTop: spacing.xl }} />
+        <PillButton label={tr('paywall.retry')} onPress={refreshCatalog} disabled={processing} style={{ marginTop: spacing.xl }} />
+        <PillButton
+          label={tr('paywall.restore')}
+          onPress={restorePurchase}
+          busy={restoreStatus === 'busy'}
+          disabled={processing}
+          variant="secondary"
+          style={{ marginTop: spacing.md }}
+        />
         <PillButton label={tr('a11y.close')} onPress={close} variant="ghost" style={{ marginTop: spacing.sm }} />
       </Screen>
     );
   }
 
   return (
-    <Screen>
+    <Screen style={{ maxWidth: 580, paddingTop: spacing.sm, paddingHorizontal: spacing.lg }}>
       <Pressable
         onPress={close}
         hitSlop={12}
@@ -271,25 +317,33 @@ export default function Paywall() {
       {/* Hero: sunrise-through-arch artwork with scrim + copy */}
       <View style={{ borderRadius: radius.hero, overflow: 'hidden', marginBottom: spacing.md }}>
         <ArtSlot
-          id={paywallContext.hero}
+          id={target?.kind === 'prayer' ? prayerArt(target.content.id) : target?.content.art ?? paywallContext.hero}
           radius={radius.hero}
-          scrim="soft"
+          scrim="readable"
           style={{ minHeight: short ? 180 : 260 }}
         >
           <LinearGradient
             colors={dawn
-              ? ['rgba(14,18,32,0.04)', 'rgba(14,18,32,0.78)']
-              : ['rgba(14,18,32,0.12)', 'rgba(14,18,32,0.86)']}
+              ? ['rgba(14,18,32,0.37)', 'rgba(14,18,32,0.78)']
+              : ['rgba(14,18,32,0.37)', 'rgba(14,18,32,0.86)']}
             style={{ position: 'absolute', width: '100%', height: '100%' }}
           />
           <View style={{ flex: 1, justifyContent: 'flex-end', padding: spacing.xl }}>
-            <Text style={{ ...ty.title, color: t.onArtwork }}>
-{tr(paywallContext.titleKey)}
+            {target ? (
+              <Text style={{ ...ty.labelMedium, color: t.onArtworkMuted, marginBottom: spacing.sm }}>
+                Selaora Plus
+              </Text>
+            ) : null}
+            <Text accessibilityRole="header" style={{ ...(short ? ty.titleSmall : ty.title), color: t.onArtwork }}>
+              {targetLabel ?? tr(paywallContext.titleKey)}
             </Text>
+            {preview ? (
+              <Text style={{ ...ty.editorialCompact, color: t.onArtwork, marginTop: spacing.sm }}>{preview}</Text>
+            ) : null}
             <View style={{ gap: spacing.xs, marginTop: spacing.md }}>
               {BENEFITS.map((b) => (
                 <View key={b} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                  <Ionicons name="checkmark-circle" size={16} color={t.gold} />
+                  <Ionicons name="checkmark-circle" size={16} color={art.highlight} />
                   <Text style={{ ...ty.labelRegular, color: t.onArtworkMuted, flex: 1 }}>{b}</Text>
                 </View>
               ))}
@@ -298,57 +352,51 @@ export default function Paywall() {
         </ArtSlot>
       </View>
 
-      <View style={{ gap: spacing.md }}>
+      <View accessibilityRole="radiogroup" style={{ gap: spacing.sm }}>
         {plans.map((p) => {
           const active = selected === p.id;
-          const quiet = p.id === 'monthly'; // flexible option, not the primary sell
+          const detail = subcopy(p);
+          const price = `${p.price} ${PLAN_PERIOD[p.id]}`;
           return (
             <Pressable
               key={p.id}
               onPress={() => setSelected(p.id)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={`${PLAN_TITLE[p.id]} ${p.price} ${PLAN_PERIOD[p.id]}`}
-              style={{
+              accessibilityRole="radio"
+              disabled={processing}
+              accessibilityState={{ checked: active, disabled: processing }}
+              accessibilityLabel={[PLAN_TITLE[p.id], price, detail].filter(Boolean).join(', ')}
+              style={({ pressed }) => ({
                 flexDirection: 'row',
-                flexWrap: 'wrap',
                 alignItems: 'center',
-                backgroundColor: active ? t.goldSoft : quiet ? 'transparent' : t.surface,
+                backgroundColor: active ? t.goldSoft : t.surface,
                 borderWidth: active ? 2 : 1,
                 borderColor: active ? t.gold : t.border,
                 borderRadius: radius.inner,
-                padding: spacing.lg,
+                padding: active ? spacing.md - 1 : spacing.md,
                 gap: spacing.md,
-                minHeight: 64,
-              }}
+                minHeight: 68,
+                opacity: pressed ? interaction.pressedOpacity : 1,
+              })}
             >
               <Ionicons
                 name={active ? 'radio-button-on' : 'radio-button-off'}
                 size={22}
                 color={active ? t.gold : t.inkFaint}
               />
-              <View style={{ flexGrow: 1, flexBasis: 180 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                  <Text style={{ ...ty.bodyStrong, color: t.ink }}>
-{PLAN_TITLE[p.id]}
+              <View style={{ flex: 1, gap: spacing.xs }}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: spacing.sm }}>
+                  <Text style={{ ...ty.bodyStrong, color: t.ink }}>{PLAN_TITLE[p.id]}</Text>
+                  <Text style={{ ...ty.bodyCompactStrong, color: t.ink, fontVariant: ['tabular-nums'] }}>
+                    {p.price}
+                    <Text style={{ ...ty.captionRegular, color: t.inkSoft }}>
+                      {' '}{PLAN_PERIOD[p.id]}
+                    </Text>
                   </Text>
                 </View>
-                <Text style={{ ...ty.captionRegular, color: t.inkSoft, marginTop: 2 }}>
-                  {subcopy(p)}
-                </Text>
+                {detail ? (
+                  <Text style={{ ...ty.captionRegular, color: active ? t.ink : t.inkSoft }}>{detail}</Text>
+                ) : null}
               </View>
-              <Text
-                style={{
-                  ...ty.bodyCompactStrong,
-                  color: t.ink,
-                  fontVariant: ['tabular-nums'],
-                }}
-              >
-                {p.price}
-                <Text style={{ ...ty.captionRegular, color: t.inkSoft }}>
-{' '}{PLAN_PERIOD[p.id]}
-                </Text>
-              </Text>
             </Pressable>
           );
         })}
@@ -368,7 +416,7 @@ export default function Paywall() {
         }
         onPress={buy}
         busy={busy}
-        disabled={pending || !selectedPlan}
+        disabled={processing || !selectedPlan}
         style={{ marginTop: spacing.xl }}
       />
 
@@ -411,15 +459,15 @@ export default function Paywall() {
       {restoreStatus !== 'missing' ? (
         <Pressable
           onPress={restorePurchase}
-          disabled={restoreStatus === 'busy'}
+          disabled={processing}
           accessibilityRole="button"
-          accessibilityState={{ busy: restoreStatus === 'busy', disabled: restoreStatus === 'busy' }}
+          accessibilityState={{ busy: restoreStatus === 'busy', disabled: processing }}
           accessibilityLabel={tr('paywall.restore')}
           style={({ pressed }) => ({
             marginTop: spacing.lg,
             minHeight: 48,
             justifyContent: 'center',
-            opacity: restoreStatus === 'busy' ? interaction.disabledOpacity : pressed ? interaction.pressedOpacity : 1,
+            opacity: processing ? interaction.disabledOpacity : pressed ? interaction.pressedOpacity : 1,
           })}
         >
           <Text style={{ ...ty.labelRegular, color: t.blue, textAlign: 'center' }}>
@@ -451,6 +499,7 @@ export default function Paywall() {
           </Text>
           <Pressable
             onPress={restorePurchase}
+            disabled={processing}
             accessibilityRole="button"
             accessibilityLabel={tr('paywall.retry')}
             style={({ pressed }) => ({
@@ -490,9 +539,9 @@ export default function Paywall() {
           marginTop: spacing.md,
         }}
       >
-{tr('paywall.legalPrefix')}
+        {selectedPlan?.id === 'lifetime' ? tr('paywall.lifetimeSub') : tr('paywall.legalPrefix')}
       </Text>
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: spacing.lg, marginTop: 6 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: spacing.lg, marginTop: 6 }}>
         <Pressable
           onPress={() => router.push({ pathname: '/legal', params: { doc: 'terms' } })}
           accessibilityRole="link"

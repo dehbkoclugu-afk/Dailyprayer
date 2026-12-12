@@ -1,0 +1,25 @@
+# Use a clean test device in Brazilian Portuguese with a new native build.
+appId: com.lumen.dailyprayer
+---
+- launchApp:
+    clearState: true
+- scrollUntilVisible:
+    element: "Orar agora"
+    direction: DOWN
+- tapOn: "Orar agora"
+- tapOn: "Ouvir"
+- assertVisible: "Desativar áudio"
+- scrollUntilVisible:
+    element: "Pausar"
+    direction: DOWN
+- tapOn: "Pausar"
+- assertVisible: "Continuar"
+- tapOn: "Próxima linha"
+- tapOn: "Linha anterior"
+- tapOn: "Ritmo: Lento"
+- tapOn: "Continuar"
+- extendedWaitUntil:
+    visible: "Amém"
+    timeout: 65000
+- tapOn: "Amém"
+- assertVisible: "Personalizar meu dia"

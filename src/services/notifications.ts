@@ -50,6 +50,7 @@ function ensureChannel(): Promise<void> {
 }
 
 export async function requestPermission(): Promise<boolean> {
+  await ensureChannel();
   const settings = await Notifications.requestPermissionsAsync();
   return ('granted' in settings && settings.granted === true) || settings.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
 }
@@ -103,9 +104,11 @@ async function scheduleStreakSaveNow(options: {
   now?: Date;
 }): Promise<void> {
   const now = options.now ?? new Date();
-  const { hour, minute } = eveningNudgeTime(options.reminder);
-  await ensureChannel();
+  const evening = eveningNudgeTime(options.reminder);
   await cancelStreakNudges();
+  if (!evening) return;
+  const { hour, minute } = evening;
+  await ensureChannel();
   for (let offset = 0; offset < STREAK_DAYS_AHEAD; offset++) {
     if (offset === 0 && options.doneToday) continue;
     const at = addDays(now, offset);

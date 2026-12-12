@@ -13,6 +13,6 @@
 
 ## Key Features
 - **Daily Rhythm:** Curated Verse of the Day, two-minute contextual devotionals, guided prayers (morning, anxiety, gratitude, family, strength), sleep prayers, and daily gratitude prompts.
-- **Offline Bible Reader:** 66-book Bible reader with chapter search, bookmarks, highlights, audio chapters, and Dawn (light) / Vigil (dark) paper modes.
+- **Offline Bible Reader:** 66-book Bible reader with chapter search, bookmarks, highlights, and Dawn (light) / Vigil (dark) paper modes.
 - **Multilingual Coverage:** 38 production interface languages (`en`, `tr`, `es`, `pt`, `fr`, `de`, `it`, `nl`, plus 30 downloadable UI/content packs) and an independent Bible language selector with 39 verified offline Scripture editions.
 - **Privacy & Security:** No account required. Journal entries stay on-device and are encrypted locally with AES-GCM. In EEA, UK, and Switzerland, optional Meta install/ad measurement defaults to **Off** and is controllable in `Profile > Ad measurement`.

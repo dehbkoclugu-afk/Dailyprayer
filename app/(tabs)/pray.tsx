@@ -5,26 +5,31 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { ArtSlot } from '@/components/ArtSlot';
+import { nightReading, recordedDuration } from '@/assets/prayerAudio';
+import { narrationCopy } from '@/i18n/narration';
+import { prayerDuration } from '@/lib/prayerTiming';
 import { useTheme } from '@/hooks/useTheme';
-import { useArtwork } from '@/hooks/useArtwork';
 import { type as ty } from '@/theme/typography';
-import { interaction, radius, spacing } from '@/theme/tokens';
+import { art, interaction, radius, spacing } from '@/theme/tokens';
 import { usePrayers, prayerCategories, type GuidedPrayer } from '@/data/prayers';
 import { useEntitlementStore } from '@/state/useEntitlementStore';
+import { welcomeCopy } from '@/i18n/welcomeCopy';
 import { useT } from '@/i18n';
 import { prayerArt } from '@/assets/registry';
 
 export default function Pray() {
   const t = useTheme();
-  const artwork = useArtwork();
-  const { t: tr } = useT();
+  const { t: tr, locale } = useT();
   const isPlus = useEntitlementStore((s) => s.isPlus);
   const prayers = usePrayers();
   const [cat, setCat] = useState<GuidedPrayer['category'] | 'all'>('all');
   const list = cat === 'all' ? prayers : prayers.filter((p) => p.category === cat);
 
   const open = (p: GuidedPrayer) => {
-    if (p.plus && !isPlus) router.push('/paywall?from=prayer');
+    if (p.plus && !isPlus) router.push({
+      pathname: '/paywall',
+      params: { from: p.category === 'sleep' ? 'sleep' : 'prayer', item: p.id },
+    });
     else router.push({ pathname: '/player', params: { id: p.id } });
   };
 
@@ -62,7 +67,7 @@ export default function Pray() {
               <ArtSlot id={prayerArt(categoryPrayer.id)} scrim="strong" radius={radius.inner} style={{ minHeight: 112 }}>
                 <View style={{ minHeight: 112, padding: spacing.md, justifyContent: 'flex-end' }}>
                   <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(14,18,32,0.42)', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm }}>
-                    <Ionicons name={c.icon as keyof typeof Ionicons.glyphMap} size={18} color={active ? t.sacredGold : t.onArtwork} />
+                    <Ionicons name={c.icon as keyof typeof Ionicons.glyphMap} size={18} color={active ? art.highlight : t.onArtwork} />
                   </View>
                   <Text style={{ ...ty.label, color: t.onArtwork, textShadowColor: 'rgba(0,0,0,0.82)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }}>
                     {tr(`cat.${c.key}` as const)}
@@ -98,12 +103,17 @@ export default function Pray() {
       <View style={{ gap: spacing.md }}>
         {list.map((p) => {
           const locked = p.plus && !isPlus;
+          const duration = recordedDuration(locale, p.id);
+          const night = nightReading(locale, p.id);
+          const label = duration
+            ? `${narrationCopy[locale][0]} · ${duration}${night ? ` / ${night.duration}` : ''}`
+            : prayerDuration(p.script);
           return (
             <Pressable
               key={p.id}
               onPress={() => open(p)}
               accessibilityRole="button"
-              accessibilityLabel={`${p.title}, ${p.minutes} ${tr('pray.min')}${locked ? `, ${tr('paywall.titlePrayer')}` : ''}`}
+              accessibilityLabel={`${p.title}, ${label}, ${p.plus ? 'Selaora Plus' : welcomeCopy[locale].free}`}
               style={({ pressed }) => ({
                 backgroundColor: t.surface,
                 borderRadius: radius.card,
@@ -115,7 +125,7 @@ export default function Pray() {
             >
               <ArtSlot
                 id={prayerArt(p.id)}
-                scrim="readable"
+                scrim="strong"
                 radius={radius.card}
                 style={{ width: '100%' }}
               >
@@ -142,14 +152,13 @@ export default function Pray() {
                     }}
                   >
                     <Ionicons
-                      name={locked ? 'lock-closed-outline' : 'play'}
+                      name={locked ? 'lock-closed-outline' : duration ? 'headset-outline' : 'play'}
                       size={20}
-                      color={locked ? artwork.foreground.tertiary : t.onArtwork}
+                      color={t.onArtwork}
                     />
                   </View>
                   <View style={{ alignItems: 'center', maxWidth: 280 }}>
                     <Text
-                      numberOfLines={2}
                       style={{
                         ...ty.titleCompact,
                         color: t.onArtwork,
@@ -172,7 +181,7 @@ export default function Pray() {
                         textShadowRadius: 6,
                       }}
                     >
-                      {p.minutes} {tr('pray.min')} · {tr(`cat.${p.category}` as const)}
+                      {label} · {tr(`cat.${p.category}` as const)}{!p.plus ? ` · ${welcomeCopy[locale].free}` : ''}
                     </Text>
                   </View>
                   {p.plus ? (
@@ -191,8 +200,8 @@ export default function Pray() {
                       }}
                     >
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                        {locked ? <Ionicons name="lock-closed" size={11} color={artwork.foreground.tertiary} /> : null}
-                        <Text style={{ ...ty.labelSmallBold, color: locked ? artwork.foreground.tertiary : t.onArtwork }}>PLUS</Text>
+                        {locked ? <Ionicons name="lock-closed" size={11} color={art.highlight} /> : null}
+                        <Text style={{ ...ty.labelSmallBold, color: locked ? art.highlight : t.onArtwork }}>PLUS</Text>
                       </View>
                     </View>
                   ) : null}

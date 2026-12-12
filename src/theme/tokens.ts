@@ -38,7 +38,7 @@ export const themes: Record<ThemeName, ThemeColors> = {
     inkSoft: '#A9A698',
     inkFaint: '#8F8D84',
     gold: '#D9A441',
-    sacredGold: '#D9A441',
+    sacredGold: '#E7B85B',
     goldSoft: '#2E2718',
     onGold: '#1A1206',
     onArtwork: '#F7F1E7',
@@ -59,8 +59,8 @@ export const themes: Record<ThemeName, ThemeColors> = {
     ink: '#221E19',
     inkSoft: '#6E675C',
     inkFaint: '#756E64',
-    gold: '#B8860B',
-    sacredGold: '#B8860B',
+    gold: '#80540A',
+    sacredGold: '#926209',
     goldSoft: '#F5E7C8',
     onGold: '#FFFFFF',
     onArtwork: '#F7F1E7',
@@ -134,6 +134,7 @@ export const elevation = {
  */
 export const art = {
   ink: '#F2EEE6',
+  highlight: '#FFDA88',
   inkSoft: 'rgba(242,238,230,0.88)',
   textShadow: 'rgba(0,0,0,0.78)',
   scrim: 'rgba(6,8,16,0.6)',

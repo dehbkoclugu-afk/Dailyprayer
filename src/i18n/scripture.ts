@@ -1,6 +1,7 @@
 import { getLocales } from 'expo-localization';
+import type { BiblePack } from '@/data/biblePack';
 import type { Locale } from '@/i18n/translations';
-import { resolveGlobalLocale, type GlobalLocaleTag } from '@/i18n/globalLanguageCatalog';
+import { RELEASE_CANDIDATE_SCRIPTURE_LOCALE_TAGS, resolveGlobalLocale, type GlobalLocaleTag } from '@/i18n/globalLanguageCatalog';
 import { useUserStore } from '@/state/useUserStore';
 
 /**
@@ -20,7 +21,8 @@ export const GATED_UNVERIFIED_SCRIPTURE_LOCALES: ReadonlySet<GlobalLocaleTag> =
   new Set<GlobalLocaleTag>(['mi']);
 
 export function isGatedScriptureLocale(locale: GlobalLocaleTag): boolean {
-  return GATED_UNVERIFIED_SCRIPTURE_LOCALES.has(locale);
+  return GATED_UNVERIFIED_SCRIPTURE_LOCALES.has(locale) ||
+    (!isBundledScriptureLocale(locale) && !RELEASE_CANDIDATE_SCRIPTURE_LOCALE_TAGS.includes(locale));
 }
 
 export function isBundledScriptureLocale(value: string): value is Locale {
@@ -42,4 +44,20 @@ export function useScriptureLocale(): GlobalLocaleTag {
   const preference = useUserStore((state) => state.scriptureLocale);
   if (preference !== 'system') return isGatedScriptureLocale(preference) ? 'en' : preference;
   return resolveSystemScriptureLocale();
+}
+
+/** The daily verse is local even when the complete reader needs a download.
+ * Only an unsupported edition invalidates an explicit language selection. */
+export async function restoreScriptureSelection(
+  load: (locale: GlobalLocaleTag) => Promise<BiblePack | null>,
+  register: (pack: BiblePack) => void,
+) {
+  const user = useUserStore.getState();
+  const preference = user.scriptureLocale;
+  const fallback = preference === 'system' || isGatedScriptureLocale(preference);
+  if (fallback && preference !== 'system') user.setScriptureLocale('system');
+  const locale = fallback ? resolveSystemScriptureLocale() : preference;
+  if (isBundledScriptureLocale(locale)) return;
+  const pack = await load(locale);
+  if (pack && pack.locale === locale) register(pack);
 }

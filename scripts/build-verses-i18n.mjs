@@ -1,7 +1,7 @@
 /**
- * Builds src/data/verses-i18n.json — the daily-verse pool resolved in all six
+ * Builds src/data/verses.ts — the daily-verse pool resolved in all six
  * bundled languages, from the curated reference list (scripts/curated-refs.mjs)
- * against the full-Bible JSON (src/data/bible-full.<locale>.json).
+ * against the bundled reader editions and verified PT/FR reader packs.
  *
  * Shape (theme-interleaved, day-of-year order):
  *   [ { theme, text: {tr,en,es,pt,fr,de}, reference: {tr,en,es,pt,fr,de} } ]
@@ -9,6 +9,8 @@
  *   node scripts/build-verses-i18n.mjs
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CURATED } from './curated-refs.mjs';
 
@@ -38,10 +40,37 @@ const PSALM_SINGULAR = { tr: 'Mezmur', en: 'Psalm', es: 'Salmo', pt: 'Salmo', fr
 const refName = (locale, code) =>
   code === 'PSA' ? PSALM_SINGULAR[locale] : (bookNames[code]?.[locale] ?? bookNames[code]?.en ?? code);
 
+// Pin the same published reader packs used by the app, never the PT/FR archives.
+const packHashes = {
+  pt: '36b5159595c1cd76cb6a783992fadcffeebcf25fe23cfb85d659af35806a4e51',
+  fr: 'b75c63d206d24b54d18dc02455f110dc23d42a0437e849920e9aa20f3e9bf22f',
+};
+
+async function readerBooks(locale) {
+  if (!packHashes[locale]) {
+    return JSON.parse(readFileSync(join(DIR, `bible-full.${locale}.json`), 'utf8')).books;
+  }
+  const filename = `${locale}.json`;
+  let bytes;
+  if (process.env.BIBLE_PACK_DIR) {
+    bytes = readFileSync(join(process.env.BIBLE_PACK_DIR, filename));
+  } else {
+    const response = await fetch(`https://github.com/dehbkoclugu-afk/Dailyprayer/releases/download/bible-packs-v1/${filename}`);
+    if (!response.ok) throw new Error(`Cannot load ${filename}: ${response.status}`);
+    bytes = Buffer.from(await response.arrayBuffer());
+  }
+  if (createHash('sha256').update(bytes).digest('hex') !== packHashes[locale]) {
+    throw new Error(`Unverified reader pack: ${filename}`);
+  }
+  const pack = JSON.parse(bytes.toString('utf8'));
+  if (pack.locale !== locale || pack.schemaVersion !== 2) throw new Error(`Invalid pack: ${filename}`);
+  return pack.books;
+}
+
 // Load every locale's Bible into byBook[locale][code][chapter] = [[a,b,text]].
 const bibles = {};
 for (const l of LOCALES) {
-  const books = JSON.parse(readFileSync(DIR + `bible-full.${l}.json`, 'utf8')).books;
+  const books = await readerBooks(l);
   const idx = {};
   for (const b of books) {
     const chapters = {};
@@ -83,7 +112,6 @@ function psalmOffset(locale, code, chapter) {
 // When the verse count matches, the superscription is merged into verse 1.
 const SUPERSCRIPTION = {
   de: /^(?:Ein(?:e)?\s+(?:Psalm|Psalmlied|Lied|Dankpsalm|Gebet|Unterweisung|güldenes Kleinod)[^.]*\.\s+)+/,
-  fr: /^(?:(?:Au maître-chantre|Psaume|Cantique|Prière|Maskil|Hymne)[^.]*\.\s+)+/,
   es: /^(?:(?:Al Músico principal:[^.]*\.\s+)|(?:Salmo(?:\s+de\s+David|\s+de\s+alabanza|:\s*Canción[^.]*)\.\s+)|(?:Cántico gradual\.\s+))+/,
   tr: /^(?:(?:Müzik şefi[^\n]*?(?:mezmu\w+|ezgisi|İlahi)(?:\s*-\s*İlahi)?\s+)|(?:David’in mezmuru\s+)|(?:Şükran Mezmuru\s+)|(?:Hagga ilahisi\s+)|(?:Mezmur - Şabat Günü için ilahi\s+))+/,
 };
@@ -102,6 +130,10 @@ function verseText(locale, code, chapter, rawV1, rawV2) {
     seen.add(a);
     if (text) parts.push(text);
   }
+  if (packHashes[locale]) {
+    if (parts.length !== v2 - v1 + 1) throw new Error(`Incomplete ${locale} ${code} ${chapter}:${v1}-${v2}`);
+    return parts.join(' ');
+  }
   let text = parts.join(' ').replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
   if (code === 'PSA' && offset === 0 && rawV1 === 1 && SUPERSCRIPTION[locale]) {
     text = text.replace(SUPERSCRIPTION[locale], '');
@@ -112,7 +144,7 @@ function verseText(locale, code, chapter, rawV1, rawV2) {
 // Resolve every curated reference, deduped, preserving group order.
 const entries = [];
 const seen = new Set();
-const misses = {};
+
 for (const [group, refs] of Object.entries(CURATED)) {
   const theme = group.replace(/\d+$/, '');
   for (const ref of refs) {
@@ -121,16 +153,15 @@ for (const [group, refs] of Object.entries(CURATED)) {
     const { book, chapter, v1, v2 } = parseRef(ref);
     const code = CODE[book];
     if (!code) throw new Error(`no book map for "${book}" (${ref})`);
-    const span = v2 !== v1 ? `-${v2}` : '';
     const text = {};
     const reference = {};
-    // English is the fallback for any locale whose versification drops a verse.
-    const enText = verseText('en', code, chapter, v1, v2);
     for (const l of LOCALES) {
       const t = verseText(l, code, chapter, v1, v2);
-      if (!t) (misses[l] ??= []).push(ref);
-      text[l] = t ?? enText ?? '';
-      reference[l] = `${refName(l, code)} ${chapter}:${v1}${span}`;
+      if (!t) throw new Error(`Missing ${l} text for ${ref}`);
+      const offset = psalmOffset(l, code, chapter);
+      const span = v2 !== v1 ? `-${v2 + offset}` : '';
+      text[l] = t;
+      reference[l] = `${refName(l, code)} ${chapter}:${v1 + offset}${span}`;
     }
     entries.push({ theme, text, reference });
   }
@@ -159,7 +190,7 @@ const header = `/**
  * against each translation's full text, in a fixed theme-interleaved order for
  * day-of-year rotation. Turkish is the Yorumsuz Türkçe Çeviri (© İsmail
  * Serinken & eBible.org, CC-BY-ND 4.0); the other locales use the public-domain
- * translations bundled with the reader.
+ * editions used by the reader.
  *
  * GENERATED — rebuild with scripts/build-verses-i18n.mjs; edit the reference
  * list in scripts/curated-refs.mjs, not this file.
@@ -205,9 +236,6 @@ export function getVerses(locale: GlobalLocaleTag): DailyVerse[] {
   })));
 }
 `;
+if (interleaved.length < 365) throw new Error('Incomplete daily verse pool');
 writeFileSync(DIR + 'verses.ts', header);
 console.log(`Wrote ${interleaved.length} verses -> verses.ts`);
-for (const l of LOCALES) {
-  const m = misses[l] ?? [];
-  console.log(`  ${l}: ${m.length ? m.length + ' fell back to EN -> ' + m.join(', ') : 'all resolved'}`);
-}

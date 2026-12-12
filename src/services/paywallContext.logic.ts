@@ -1,3 +1,7 @@
+import type { GuidedPrayer } from '@/data/prayers';
+import type { ReadingPlan } from '@/data/plans';
+import { singleParam, validPlanDay } from '@/lib/routeValidation';
+
 export type BenefitId = 1 | 2 | 3 | 4;
 
 export interface PaywallContext {
@@ -52,4 +56,42 @@ export function resolvePaywallContext(from: string | string[] | undefined): Payw
     };
   }
   return GENERAL;
+}
+
+type Param = string | string[] | undefined;
+export interface OfferParams {
+  from?: Param;
+  item?: Param;
+  day?: Param;
+}
+
+/** Resolve only local catalog entries. A URL cannot supply a redirect or preview text. */
+export function offerTarget(
+  { from, item, day }: OfferParams,
+  prayers: readonly GuidedPrayer[],
+  plans: readonly ReadingPlan[],
+) {
+  const id = singleParam(item);
+  if (!id) return null;
+  if (from === 'plan') {
+    const plan = plans.find((p) => p.id === id && p.plus);
+    if (!plan) return null;
+    const index = validPlanDay(day, plan.days);
+    if (day !== undefined && index === null) return null;
+    return {
+      kind: 'plan' as const,
+      content: plan,
+      route: index === null
+        ? { pathname: '/plan/[id]' as const, params: { id } }
+        : { pathname: '/plan/[id]/[day]' as const, params: { id, day: String(index) } },
+    };
+  }
+  if (from !== 'prayer' && from !== 'sleep') return null;
+  const prayer = prayers.find((p) => p.id === id && p.plus && p.script.length > 0);
+  if (!prayer || (prayer.category === 'sleep') !== (from === 'sleep')) return null;
+  return {
+    kind: 'prayer' as const,
+    content: prayer,
+    route: { pathname: '/player' as const, params: { id } },
+  };
 }

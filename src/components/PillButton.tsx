@@ -52,7 +52,7 @@ export function PillButton({
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
         {busy ? <ActivityIndicator color={color} /> : null}
-        <Text style={{ ...ty.bodyStrong, color, opacity: pressed ? 0.9 : 1 }}>
+        <Text style={{ ...ty.bodyStrong, flexShrink: 1, textAlign: 'center', color, opacity: pressed ? 0.9 : 1 }}>
           {label}
         </Text>
       </View>

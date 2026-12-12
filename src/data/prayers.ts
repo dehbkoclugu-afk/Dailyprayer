@@ -7,7 +7,6 @@ export interface GuidedPrayer {
   id: string;
   title: string;
   category: 'morning' | 'anxiety' | 'gratitude' | 'sleep' | 'family' | 'strength';
-  minutes: number;
   plus: boolean;
   /** paragraphs shown/read in the player */
   script: string[];
@@ -18,7 +17,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'morning-light',
     title: 'Morning Light',
     category: 'morning',
-    minutes: 3,
     plus: false,
     script: [
       'Take a slow breath in… and out. Before the day asks anything of you, be here.',
@@ -32,7 +30,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'calm-the-storm',
     title: 'Calm the Storm',
     category: 'anxiety',
-    minutes: 4,
     plus: false,
     script: [
       'Place a hand over your heart. Feel it beat — you are alive, and you are held.',
@@ -46,7 +43,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'grateful-heart',
     title: 'A Grateful Heart',
     category: 'gratitude',
-    minutes: 3,
     plus: false,
     script: [
       'Think of one good thing from today — however small. Hold it for a moment.',
@@ -60,7 +56,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'into-rest',
     title: 'Into Rest',
     category: 'sleep',
-    minutes: 8,
     plus: true,
     script: [
       'Let the day end. You have done what you could — and that is enough.',
@@ -74,7 +69,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'bless-my-family',
     title: 'Bless My Family',
     category: 'family',
-    minutes: 5,
     plus: true,
     script: [
       'Bring the faces of your family to mind, one by one.',
@@ -88,7 +82,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'courage-for-today',
     title: 'Courage for Today',
     category: 'strength',
-    minutes: 4,
     plus: true,
     script: [
       'Stand tall for a moment. Breathe deep.',
@@ -102,7 +95,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'gratitude-evening',
     title: 'Counting the Gifts',
     category: 'gratitude',
-    minutes: 4,
     plus: true,
     script: [
       'Let the day settle. Breathe out what it asked of you.',
@@ -116,7 +108,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'still-waters',
     title: 'Still Waters',
     category: 'anxiety',
-    minutes: 5,
     plus: true,
     script: [
       'Unclench your hands. Let your breath slow with each line.',
@@ -130,7 +121,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'morning-surrender',
     title: 'Before the Day',
     category: 'morning',
-    minutes: 4,
     plus: true,
     script: [
       'The day is not yet spent. Meet it here, with God, before anything else.',
@@ -144,7 +134,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'peace-of-christ',
     title: 'Peace That Guards',
     category: 'anxiety',
-    minutes: 3,
     plus: false,
     script: [
       'Place both feet on the ground. You are here. God is here.',
@@ -158,7 +147,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'gratitude-morning',
     title: 'First Thanks',
     category: 'gratitude',
-    minutes: 3,
     plus: false,
     script: [
       'Before the to-do list, one pause. One breath of thanks.',
@@ -172,7 +160,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'rest-for-the-weary',
     title: 'Lay It Down',
     category: 'sleep',
-    minutes: 6,
     plus: true,
     script: [
       'The day is over. You have done what you could, and it is enough.',
@@ -186,7 +173,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'for-my-children',
     title: 'Over Those I Love',
     category: 'family',
-    minutes: 4,
     plus: true,
     script: [
       'Bring each person you love to mind. Hold their face for a moment.',
@@ -200,7 +186,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'strength-to-forgive',
     title: 'Strength to Forgive',
     category: 'strength',
-    minutes: 5,
     plus: true,
     script: [
       'Breathe. This one is hard, and God knows it.',
@@ -214,7 +199,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'sleep-psalm',
     title: 'Under His Wings',
     category: 'sleep',
-    minutes: 7,
     plus: true,
     script: [
       'Feel the weight of the day leave your shoulders.',
@@ -228,7 +212,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'when-i-am-weak',
     title: 'When I Am Weak',
     category: 'strength',
-    minutes: 4,
     plus: false,
     script: [
       'You do not have to pretend to be strong here.',
@@ -242,7 +225,6 @@ export const prayers: GuidedPrayer[] = [
     id: 'thankful-in-hard-times',
     title: 'Even Now, Thank You',
     category: 'gratitude',
-    minutes: 4,
     plus: true,
     script: [
       'This is a harder gratitude. Breathe, and stay honest.',
@@ -614,37 +596,37 @@ const ES: Overlay = {
 
 const PT: Overlay = {
   'morning-light': {
-    title: 'Luz da Manhã',
+    title: 'Luz da manhã',
     script: [
-      'Respire devagar… e solte. Antes que o dia lhe peça algo, esteja aqui.',
-      'Senhor, obrigado por esta manhã: pelo fôlego, por um novo começo.',
+      'Inspire devagar… e solte o ar. Reserve este instante para estar com Deus.',
+      'Senhor, agradeço por esta manhã, pelo ar que respiro e por poder recomeçar.',
       'Entrego-te as horas que virão: meu trabalho, minhas palavras, as pessoas que encontrarei.',
-      'Onde estou ansioso, sê a minha paz. Onde estou cansado, sê a minha força.',
+      'Na ansiedade, sê minha paz. No cansaço, sê minha força.',
       'Deixa-me atravessar este dia sem pressa, ciente de que estás perto. Amém.',
     ],
   },
   'calm-the-storm': {
-    title: 'Acalma a Tempestade',
+    title: 'Acalma a tempestade',
     script: [
-      'Ponha a mão sobre o coração. Sinta-o bater: você está vivo e é sustentado.',
-      'Jesus, dormiste em meio a uma tempestade e a acalmaste com uma palavra. Fala à minha.',
-      'Nomeio a minha inquietação agora… e a coloco em tuas mãos.',
+      'Coloque a mão sobre o peito. Sinta seu coração bater. Deus está com você.',
+      'Jesus, com uma palavra acalmaste a tempestade. Acalma também meu coração.',
+      'Digo a ti o que me preocupa… e entrego tudo em tuas mãos.',
       '“Cala-te, aquieta-te.” Que essas palavras pousem sobre a minha mente como água serena.',
-      'Hoje não serei levado pelo medo. Sou levado por ti. Amém.',
+      'Hoje, mesmo quando eu sentir medo, guia os meus passos. Amém.',
     ],
   },
   'grateful-heart': {
-    title: 'Um Coração Grato',
+    title: 'Um coração agradecido',
     script: [
-      'Pense em algo bom de hoje, por menor que seja. Segure-o por um momento.',
-      'Pai, todo bom presente vem de ti. Obrigado.',
-      'Obrigado pelo que pedi e recebi, e por aquilo de que fui poupado.',
+      'Lembre-se de algo bom que aconteceu hoje. Reviva esse momento por alguns instantes.',
+      'Pai, tudo de bom vem de ti. Por isso, te agradeço.',
+      'Agradeço pelo que pedi e recebi e pelo que me poupaste de enfrentar.',
       'Ensina-me a notar a graça escondida nas horas comuns.',
-      'Que a gratidão seja a nota com que meu dia termina. Amém.',
+      'Que eu termine este dia com gratidão. Amém.',
     ],
   },
   'into-rest': {
-    title: 'Ao Descanso',
+    title: 'Uma noite de paz',
     script: [
       'Deixe o dia terminar. Você fez o que pôde, e isso basta.',
       'Senhor, ao me deitar, entrego ao teu cuidado o que ficou por terminar.',
@@ -654,19 +636,19 @@ const PT: Overlay = {
     ],
   },
   'bless-my-family': {
-    title: 'Abençoa a Minha Família',
+    title: 'Abençoa minha família',
     script: [
       'Traga à mente os rostos da sua família, um por um.',
       'Pai, abençoa cada um: na saúde, no coração, na fé.',
-      'Cura o que está tenso entre nós; amolece o que se endureceu.',
+      'Ajuda-nos a conversar com calma e a ouvir uns aos outros.',
       'Faz do nosso lar um lugar de paciência e riso.',
       'Une-nos no teu amor. Amém.',
     ],
   },
   'courage-for-today': {
-    title: 'Coragem para Hoje',
+    title: 'Coragem para hoje',
     script: [
-      'Fique ereto por um momento. Respire fundo.',
+      'Endireite a postura e respire fundo.',
       'Senhor, não me deste um espírito de medo, mas de poder, amor e equilíbrio.',
       'Dá-me coragem para a conversa, a tarefa, o passo que continuo evitando.',
       'Quando eu vacilar, lembra-me: tu vais adiante de mim.',
@@ -674,17 +656,17 @@ const PT: Overlay = {
     ],
   },
   'gratitude-evening': {
-    title: 'Contando as Dádivas',
+    title: 'Gratidão ao fim do dia',
     script: [
-      'Deixe o dia repousar. Expire o que ele lhe pediu.',
-      'Pai, antes de nomear o que me falta, deixa-me nomear o que recebi.',
+      'Respire devagar. Ao soltar o ar, deixe para trás as preocupações do dia.',
+      'Pai, antes de pedir o que me falta, quero agradecer pelo que recebi.',
       'Obrigado pelas misericórdias comuns que quase deixei passar hoje.',
       'Obrigado pelas pessoas que tornam a minha vida mais calorosa.',
       'Um coração grato é um coração cheio. Enche o meu esta noite. Amém.',
     ],
   },
   'still-waters': {
-    title: 'Águas Tranquilas',
+    title: 'Águas tranquilas',
     script: [
       'Abra as mãos. Que a sua respiração se acalme a cada linha.',
       'Pastor, tu me guias a águas tranquilas. Guia-me até lá agora.',
@@ -694,9 +676,9 @@ const PT: Overlay = {
     ],
   },
   'morning-surrender': {
-    title: 'Antes do Dia',
+    title: 'Antes de começar o dia',
     script: [
-      'O dia ainda não se gastou. Recebe-o aqui, com Deus, antes de tudo.',
+      'Antes de começar as tarefas do dia, passe um momento com Deus.',
       'Senhor, este dia é teu antes de ser meu.',
       'Vai adiante de mim a cada sala em que eu entrar, a cada palavra que eu disser.',
       'Onde a pressa me tentar, ensina-me a caminhar.',
@@ -704,7 +686,7 @@ const PT: Overlay = {
     ],
   },
   'peace-of-christ': {
-    title: 'A Paz que Guarda',
+    title: 'A paz de Cristo',
     script: [
       'Apoie os dois pés no chão. Você está aqui. Deus está aqui.',
       'Jesus, deixaste-nos a tua paz, não como o mundo a dá, mas real e profunda.',
@@ -714,17 +696,17 @@ const PT: Overlay = {
     ],
   },
   'gratitude-morning': {
-    title: 'Primeiro Obrigado',
+    title: 'Gratidão ao despertar',
     script: [
-      'Antes da lista de tarefas, uma pausa. Um fôlego de gratidão.',
+      'Antes de pensar nas tarefas de hoje, respire fundo e agradeça.',
       'Pai, obrigado por me acordar para mais um dia de graça.',
       'Obrigado pelo fôlego, pela luz, por uma página em branco.',
       'Que a gratidão, e não a pressa, defina o tom da minha manhã.',
-      'Começo hoje grato. Amém.',
+      'Começo este dia com gratidão. Amém.',
     ],
   },
   'rest-for-the-weary': {
-    title: 'Deixe Ir',
+    title: 'Descanso para quem está cansado',
     script: [
       'O dia acabou. Você fez o que pôde, e isso basta.',
       'Senhor, entrego ao teu cuidado tudo o que ficou por terminar.',
@@ -734,9 +716,9 @@ const PT: Overlay = {
     ],
   },
   'for-my-children': {
-    title: 'Sobre os que Amo',
+    title: 'Por quem eu amo',
     script: [
-      'Traga à mente cada pessoa que você ama. Segure o rosto dela por um momento.',
+      'Pense nas pessoas que você ama. Imagine o rosto de cada uma delas.',
       'Pai, cuida dos que me foram confiados.',
       'Guarda a sua saída e a sua entrada.',
       'Onde eu falhar com eles, que a tua graça cubra a falha.',
@@ -744,7 +726,7 @@ const PT: Overlay = {
     ],
   },
   'strength-to-forgive': {
-    title: 'Força para Perdoar',
+    title: 'Força para perdoar',
     script: [
       'Respire. Isto é difícil, e Deus sabe disso.',
       'Senhor, tu me perdoaste a grande preço. Dá-me força para perdoar.',
@@ -754,7 +736,7 @@ const PT: Overlay = {
     ],
   },
   'sleep-psalm': {
-    title: 'Sob Suas Asas',
+    title: 'Sob tuas asas',
     script: [
       'Sinta o peso do dia deixar os seus ombros.',
       'Aquele que habita no abrigo do Altíssimo descansará à sua sombra.',
@@ -764,19 +746,19 @@ const PT: Overlay = {
     ],
   },
   'when-i-am-weak': {
-    title: 'Quando Sou Fraco',
+    title: 'Quando me faltam forças',
     script: [
-      'Aqui você não precisa fingir ser forte.',
+      'Aqui você pode admitir o cansaço.',
       'Senhor, disseste que o teu poder se aperfeiçoa na fraqueza.',
-      'Então aqui está a minha fraqueza: paro de escondê-la de ti.',
-      'Sê forte exatamente onde nada me resta.',
-      'A tua graça me basta. Isso é suficiente. Amém.',
+      'Mostro a ti a minha fraqueza, sem esconder nada.',
+      'Sustenta-me quando me faltarem forças.',
+      'A tua graça me basta. Amém.',
     ],
   },
   'thankful-in-hard-times': {
-    title: 'Mesmo Agora, Obrigado',
+    title: 'Gratidão em tempos difíceis',
     script: [
-      'Esta é uma gratidão mais difícil. Respire e permaneça sincero.',
+      'Às vezes é difícil agradecer. Respire e fale com Deus sobre o que sente.',
       'Pai, mesmo agora, nisto, procuro a tua mão.',
       'Obrigado por não me deixares sozinho nisso.',
       'Obrigado porque esta fase não é o fim da história.',

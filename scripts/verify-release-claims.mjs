@@ -12,20 +12,30 @@ const REQUIRED = {
   ],
   'trial-eligibility': [
     ['src/services/purchases.ts', /checkTrialOrIntroductoryPriceEligibility/],
-    ['src/services/purchases.ts', /trialEligible,\s*trialDays:\s*trialEligible/],
+    ['src/services/purchases.ts', /freeTrial\(Platform\.OS, pkg\.product, eligible\)/],
+    ['src/services/purchases.logic.ts', /iosEligible && intro\?\.price === 0/],
+    ['src/services/purchases.logic.ts', /defaultOption\?\.freePhase/],
     ['app/paywall.tsx', /plan\.trialEligible/],
   ],
   'local-notifications': [
     ['src/data/legal.ts', /notifications are scheduled \*\*locally on your device\*\*/],
     ['src/services/notifications.ts', /requestPermissionsAsync/],
     ['src/services/notifications.ts', /scheduleNotificationAsync/],
-    ['app/(tabs)/profile.tsx', /openSettings/],
+    ['app/(tabs)/profile.tsx', /<ReminderControls/],
+    ['app/(tabs)/today.tsx', /<ReminderControls/],
+    ['src/components/ReminderControls.tsx', /Linking\.openSettings/],
   ],
   'local-private-data': [
     ['src/data/legal.ts', /stored \*\*only on[\s\S]*your device\*\*/],
     ['src/lib/localDataKeys.ts', /LOCAL_USER_DATA_KEYS/],
     ['src/lib/localDataKeys.test.ts', /lumen-entitlement/],
     ['src/lib/localDataKeys.test.ts', /lumen-application-content-v1/],
+  ],
+  'prayer-audio': [
+    ['src/assets/prayerAudio.ts', /locale !== 'pt'/],
+    ['src/hooks/usePrayerNarration.ts', /shouldPlayInBackground: true/],
+    ['src/lib/prayerNarration.ts', /setActiveForLockScreen/],
+    ['src/lib/sleepTimer.ts', /sleepMinutes = \[5, 10, 15, 30\]/],
   ],
   'scripture-rights': [
     ['src/data/legal.ts', /40 checksum-pinned source/],

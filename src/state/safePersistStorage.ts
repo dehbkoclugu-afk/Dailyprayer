@@ -3,7 +3,8 @@ import type { StateStorage } from 'zustand/middleware';
 import { reportError } from '@/lib/reportError';
 
 const unreadableKeys = new Set<string>();
-export const hasUnreadableStorage = (): boolean => unreadableKeys.size > 0;
+export const hasUnreadableStorage = (except?: string): boolean =>
+  Array.from(unreadableKeys).some((key) => key !== except);
 export const markUnreadableStorage = (name: string): void => { unreadableKeys.add(name); };
 export const clearUnreadableStorage = (name: string): void => { unreadableKeys.delete(name); };
 export const clearAllUnreadableStorage = (): void => { unreadableKeys.clear(); };

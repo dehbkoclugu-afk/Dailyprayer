@@ -15,9 +15,10 @@ interface StreakState {
   /** steps completed for the current day, keyed by dayKey */
   doneDay: string | null;
   doneSteps: RitualStep[];
+  completedPrayerId?: string;
   /** Called on app open and on any completion. */
   tickToday: () => void;
-  completeStep: (step: RitualStep) => void;
+  completeStep: (step: RitualStep, prayerId?: string) => void;
   uncompleteStep: (step: RitualStep) => void;
   isStepDone: (step: RitualStep) => boolean;
 }
@@ -48,12 +49,16 @@ export const useStreakStore = create<StreakState>()(
           activeDays: [today, ...activeDays.filter((day) => day !== today)].slice(0, 90),
         });
       },
-      completeStep: (step) => {
+      completeStep: (step, prayerId) => {
         const today = dayKey();
-        const { doneDay, doneSteps } = get();
+        const { doneDay, doneSteps, completedPrayerId } = get();
         const steps = doneDay === today ? doneSteps : [];
         if (!steps.includes(step)) {
-          set({ doneDay: today, doneSteps: [...steps, step] });
+          set({
+            doneDay: today,
+            doneSteps: [...steps, step],
+            completedPrayerId: step === 'prayer' ? prayerId : doneDay === today ? completedPrayerId : undefined,
+          });
         }
         get().tickToday();
       },
@@ -61,7 +66,10 @@ export const useStreakStore = create<StreakState>()(
         const today = dayKey();
         const { doneDay, doneSteps } = get();
         if (doneDay === today) {
-          set({ doneSteps: doneSteps.filter((item) => item !== step) });
+          set({
+            doneSteps: doneSteps.filter((item) => item !== step),
+            ...(step === 'prayer' ? { completedPrayerId: undefined } : {}),
+          });
         }
       },
       isStepDone: (step) => {

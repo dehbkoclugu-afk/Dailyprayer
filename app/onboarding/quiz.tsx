@@ -14,7 +14,6 @@ import { getQuizSteps } from '@/data/quiz';
 import { useUserStore, type QuizAnswers } from '@/state/useUserStore';
 import { useT } from '@/i18n';
 import { getDirectionalIconName } from '@/i18n/direction';
-import { goBack } from '@/lib/navigation';
 
 /** Step 0 = name entry, then quizSteps, with affirmation interstitials. */
 export default function Quiz() {
@@ -27,10 +26,13 @@ export default function Quiz() {
   ).map((item) => item.key === 'goals' ? { ...item, affirmation: undefined } : item), [locale]);
   const setQuiz = useUserStore((s) => s.setQuiz);
   const [step, setStep] = useState(0);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(() => useUserStore.getState().quiz.name);
   const [selected, setSelected] = useState<string[]>([]);
   // Answers per step, so stepping back shows (and keeps) earlier choices.
-  const [answers, setAnswers] = useState<Record<number, string[]>>({});
+  const [answers, setAnswers] = useState<Record<number, string[]>>(() => {
+    const { goals, prayerTime } = useUserStore.getState().quiz;
+    return { 1: goals, 2: prayerTime ? [prayerTime] : [] };
+  });
   const [affirmation, setAffirmation] = useState<string | null>(null);
   const [nameFocused, setNameFocused] = useState(false);
 
@@ -70,7 +72,7 @@ export default function Quiz() {
       return true;
     }
     if (step === 0) {
-      goBack();
+      router.replace('/onboarding');
       return true;
     }
     setSelected(answers[step - 1] ?? []);

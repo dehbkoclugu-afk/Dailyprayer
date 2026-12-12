@@ -44,7 +44,13 @@ import { accessibleVerseLabel } from '@/lib/accessibility';
 import { isExpandedLayout } from '@/lib/adaptiveLayout';
 import { newTestamentStart, testamentLabels } from '@/lib/scriptureNavigation';
 
+import { ScriptureGate } from '@/components/ScriptureGate';
+
 export default function Read() {
+  return <ScriptureGate><ReadContent /></ScriptureGate>;
+}
+
+function ReadContent() {
   const scriptureLocale = useScriptureLocale();
   const bible = useBible(scriptureLocale);
   const rt = useReaderTheme();

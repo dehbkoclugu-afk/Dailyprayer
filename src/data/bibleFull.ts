@@ -41,6 +41,17 @@ const LOADERS: Record<BundledBibleLocale, () => BiblePayload> = {
 };
 
 const cache: Partial<Record<BundledBibleLocale, BibleData>> = {};
+const editionListeners = new Set<() => void>();
+
+export function subscribeToEditions(listener: () => void) {
+  editionListeners.add(listener);
+  return () => { editionListeners.delete(listener); };
+}
+
+export function hasBibleEdition(locale: GlobalLocaleTag): boolean {
+  return isBundledLocale(locale) || Boolean(downloaded[locale]);
+}
+
 const downloaded: Partial<Record<GlobalLocaleTag, BibleData>> = {};
 const loadMetrics: Partial<Record<GlobalLocaleTag, { durationMs: number; books: number; verses: number }>> = {};
 let activeLocale: GlobalLocaleTag | null = null;
@@ -76,8 +87,7 @@ function load(locale: GlobalLocaleTag): BibleData {
       return { ...payload, source: bundledScriptureSource(locale, payload.credit) };
     })());
   }
-  // Startup/picker guarantees remote preferences are registered before use.
-  // English is a defensive fallback for a deleted/corrupt pack.
+  // Reader routes check hasBibleEdition before loading any remote edition.
   return (cache.en ??= (() => {
     const payload = LOADERS.en();
     return { ...payload, source: bundledScriptureSource('en', payload.credit) };
@@ -108,6 +118,7 @@ export function registerDownloadedBiblePack(pack: BiblePack): void {
     books: pack.books,
     source: downloadedScriptureSource(pack),
   };
+  for (const listener of editionListeners) listener();
 }
 
 /** The whole Bible for a locale, in source-defined canon/order. Lazy + cached. */

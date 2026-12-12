@@ -1,15 +1,16 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, Linking, Platform, Pressable, Share, Switch, Text, View, findNodeHandle, type GestureResponderEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import Constants from 'expo-constants';
-import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { ReminderControls } from '@/components/ReminderControls';
+import { SettingsRow as Row } from '@/components/SettingsRow';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { OptionSheet, type SheetOption } from '@/components/OptionSheet';
 import { ArtSlot } from '@/components/ArtSlot';
-import { useTheme, useThemeName } from '@/hooks/useTheme';
+import { useTheme } from '@/hooks/useTheme';
 import { useArtwork } from '@/hooks/useArtwork';
 import { type as ty } from '@/theme/typography';
 import { radius, spacing } from '@/theme/tokens';
@@ -17,19 +18,13 @@ import { useUserStore } from '@/state/useUserStore';
 import { useStreakStore } from '@/state/useStreakStore';
 import { useEntitlementStore } from '@/state/useEntitlementStore';
 import { toast } from '@/state/useToastStore';
-import { APPLICATION_LOCALES, useT, translate } from '@/i18n';
+import { APPLICATION_LOCALES, useT } from '@/i18n';
 import { getDirectionalIconName } from '@/i18n/direction';
 import * as NotificationService from '@/services/notifications';
 import { clearLocalUserData, exportLocalUserData } from '@/services/localData';
 import { getDeviceRegionCode, resolveAdMeasurementEnabled } from '@/services/metaSdk';
 import { getSupportId, openSubscriptionManagement } from '@/services/purchases';
 import { SUPPORT_EMAIL } from '@/services/support';
-import { dayKey } from '@/lib/dates';
-import {
-  displayReminderTime,
-  parseReminderTime,
-  toStoredReminderTime,
-} from '@/lib/reminderTime';
 import type { ThemeName } from '@/theme/tokens';
 import { GLOBAL_LANGUAGE_CATALOG } from '@/i18n/globalLanguageCatalog';
 import { countRecentActiveDays } from '@/lib/dailyExperience';
@@ -38,7 +33,6 @@ type IoniconName = keyof typeof Ionicons.glyphMap;
 
 export default function Profile() {
   const t = useTheme();
-  const themeName = useThemeName();
   const artwork = useArtwork();
   const { t: tr, locale } = useT();
   const quiz = useUserStore((s) => s.quiz);
@@ -49,7 +43,6 @@ export default function Profile() {
   const adMeasurementEnabled = useUserStore((s) => s.adMeasurementEnabled);
   const setAdMeasurementEnabled = useUserStore((s) => s.setAdMeasurementEnabled);
   const adMeasurementActive = resolveAdMeasurementEnabled(adMeasurementEnabled, getDeviceRegionCode());
-  const setQuiz = useUserStore((s) => s.setQuiz);
   const reset = useUserStore((s) => s.reset);
   const count = useStreakStore((s) => s.count);
   const bestCount = useStreakStore((s) => s.bestCount);
@@ -58,9 +51,6 @@ export default function Profile() {
   const isPlus = useEntitlementStore((s) => s.isPlus);
   const [sheet, setSheet] = useState<null | 'appearance'>(null);
   const [sheetReturnFocus, setSheetReturnFocus] = useState<number | null>(null);
-  const [showIosReminderPicker, setShowIosReminderPicker] = useState(false);
-  const reminderRequest = useRef(0);
-  const [reminderDraft, setReminderDraft] = useState(() => parseReminderTime('07:30'));
   const recentDays = countRecentActiveDays(activeDays ?? []);
   const recentStart = new Date();
   recentStart.setHours(12, 0, 0, 0);
@@ -82,79 +72,6 @@ export default function Profile() {
     scriptureLocale === 'system'
       ? tr('profile.auto')
       : GLOBAL_LANGUAGE_CATALOG.find((item) => item.tag === scriptureLocale)?.nativeName ?? String(scriptureLocale);
-
-  const setReminder = async (time: string | null): Promise<boolean> => {
-    const request = ++reminderRequest.current;
-    if (!time) {
-      setQuiz({ prayerTime: 'none' });
-      await NotificationService.disableReminders();
-      toast(translate('toast.reminderOff'));
-      setShowIosReminderPicker(false);
-      return true;
-    }
-
-    try {
-      const granted = await NotificationService.requestPermission();
-      if (request !== reminderRequest.current) return false;
-      if (!granted) {
-        setQuiz({ prayerTime: 'none' });
-        // Offer Settings as a choice instead of jumping there under the alert.
-        Alert.alert(tr('profile.reminderTitle'), tr('profile.reminderMsg'), [
-          { text: tr('profile.cancel'), style: 'cancel' },
-          { text: tr('profile.openSettings'), onPress: () => void Linking.openSettings().catch(() => {}) },
-        ]);
-        return false;
-      }
-      const streak = useStreakStore.getState();
-      await NotificationService.syncReminders({
-        prayerTime: time,
-        doneToday: streak.doneDay === dayKey() && streak.doneSteps.length > 0,
-      });
-      if (request !== reminderRequest.current) return false;
-      setQuiz({ prayerTime: time });
-      toast(translate('toast.reminderSet'));
-      setShowIosReminderPicker(false);
-      return true;
-    } catch {
-      if (request !== reminderRequest.current) return false;
-      setQuiz({ prayerTime: 'none' });
-      Alert.alert(tr('profile.reminderTitle'), tr('profile.reminderMsg'));
-      return false;
-    }
-  };
-
-  const openReminderPicker = () => {
-    const fallback = new Date();
-    fallback.setHours(7, 30, 0, 0);
-    const value = parseReminderTime(
-      quiz.prayerTime && quiz.prayerTime !== 'none' ? quiz.prayerTime : null,
-      fallback,
-    );
-
-    if (Platform.OS === 'android') {
-      DateTimePickerAndroid.open({
-        value,
-        mode: 'time',
-        onChange: (event, date) => {
-          if (event.type === 'set' && date) void setReminder(toStoredReminderTime(date));
-        },
-      });
-      return;
-    }
-
-    if (Platform.OS === 'web') {
-      Alert.alert(tr('profile.reminderTitle'), tr('profile.reminderMsg'), [
-        { text: tr('profile.reminderMorning'), onPress: () => void setReminder('07:30') },
-        { text: tr('profile.reminderMidday'), onPress: () => void setReminder('12:30') },
-        { text: tr('profile.reminderEvening'), onPress: () => void setReminder('21:00') },
-        { text: tr('profile.cancel'), style: 'cancel' },
-      ]);
-      return;
-    }
-
-    setReminderDraft(value);
-    setShowIosReminderPicker(true);
-  };
 
   const confirmLocalDataDeletion = () =>
     Alert.alert(tr('profile.deleteData'), tr('profile.deleteDataMessage'), [
@@ -202,7 +119,7 @@ export default function Profile() {
     try {
       await Share.share({ title: 'Selaora', message: exportLocalUserData() });
     } catch {
-      Alert.alert(tr('profile.exportData'), tr('profile.deleteDataError'));
+      Alert.alert(tr('profile.exportData'), tr('error.title'));
     }
   };
 
@@ -424,51 +341,7 @@ export default function Profile() {
           borderColor: t.border,
         }}
       >
-        <Row
-          icon="notifications-outline"
-          label={`${tr('profile.reminder')} · ${
-            quiz.prayerTime && quiz.prayerTime !== 'none'
-              ? displayReminderTime(quiz.prayerTime, locale)
-              : tr('profile.off')
-          }`}
-          onPress={openReminderPicker}
-        />
-        {quiz.prayerTime && quiz.prayerTime !== 'none' ? (
-          <Row
-            icon="notifications-off-outline"
-            label={tr('profile.reminderOff')}
-            onPress={() => void setReminder(null)}
-          />
-        ) : null}
-        {showIosReminderPicker ? (
-          <View style={{ padding: spacing.lg, borderBottomWidth: 1, borderBottomColor: t.border }}>
-            <DateTimePicker
-              value={reminderDraft}
-              mode="time"
-              display="spinner"
-              onChange={(_, date) => {
-                if (date) setReminderDraft(date);
-              }}
-              themeVariant={themeName === 'vigil' ? 'dark' : 'light'}
-            />
-            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setShowIosReminderPicker(false)}
-                style={({ pressed }) => ({ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
-              >
-                <Text style={{ ...ty.label, color: t.inkSoft }}>{tr('profile.cancel')}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => void setReminder(toStoredReminderTime(reminderDraft))}
-                style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: radius.pill, backgroundColor: t.gold, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
-              >
-                <Text style={{ ...ty.label, color: t.bg }}>{tr('paywall.continue')}</Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : null}
+        <ReminderControls />
         <Row
           icon="lock-closed-outline"
           label={tr('profile.privacy')}
@@ -600,36 +473,6 @@ function ValueRow({
         <Ionicons name={icon} size={20} color={t.inkSoft} />
         <Text style={{ ...ty.secondary, color: t.ink, flex: 1 }}>{label}</Text>
         <Text style={{ ...ty.secondaryMedium, color: t.gold }}>{value}</Text>
-        <Ionicons name={getDirectionalIconName('chevron-forward', locale)} size={18} color={t.inkFaint} />
-      </View>
-    </Pressable>
-  );
-}
-
-function Row({ icon, label, onPress }: { icon: IoniconName; label: string; onPress?: () => void }) {
-  const t = useTheme();
-  const { locale } = useT();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={label}
-      style={({ pressed }) => ({ paddingHorizontal: spacing.lg, opacity: pressed ? 0.7 : 1 })}
-    >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.md,
-          paddingVertical: spacing.lg,
-          borderBottomWidth: 1,
-          borderBottomColor: t.border,
-          minHeight: 52,
-        }}
-      >
-        <Ionicons name={icon} size={20} color={t.inkSoft} />
-        <Text style={{ ...ty.secondary, color: t.ink, flex: 1 }}>{label}</Text>
         <Ionicons name={getDirectionalIconName('chevron-forward', locale)} size={18} color={t.inkFaint} />
       </View>
     </Pressable>

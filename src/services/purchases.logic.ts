@@ -1,3 +1,30 @@
+interface TrialProduct {
+  introPrice: { price: number; periodUnit: string; periodNumberOfUnits: number; cycles: number } | null;
+  defaultOption: {
+    freePhase: {
+      billingPeriod: { unit: string; value: number };
+      billingCycleCount: number | null;
+    } | null;
+  } | null;
+}
+
+/** Play filters offers for the customer. On iOS an eligible intro may still cost money. */
+export function freeTrial(platform: string, product: TrialProduct, iosEligible: boolean) {
+  const intro = product.introPrice;
+  const phase = product.defaultOption?.freePhase;
+  let period: { unit: string; count: number } | undefined;
+  if (platform === 'android' && phase) {
+    period = { unit: phase.billingPeriod.unit, count: phase.billingPeriod.value * (phase.billingCycleCount ?? 1) };
+  } else if (platform === 'ios' && iosEligible && intro?.price === 0) {
+    period = { unit: intro.periodUnit, count: intro.periodNumberOfUnits * intro.cycles };
+  }
+  if (!period || !Number.isInteger(period.count) || period.count <= 0) {
+    return { trialEligible: false, trialDays: null };
+  }
+  const days = period.unit === 'DAY' ? period.count : period.unit === 'WEEK' ? period.count * 7 : null;
+  return { trialEligible: true, trialDays: days };
+}
+
 export type PlanId = 'monthly' | 'annual' | 'lifetime';
 export type PurchaseFailure = 'cancelled' | 'pending' | 'failed';
 
@@ -47,14 +74,15 @@ export function entitlementSnapshot(
   const matches = entitlementIds
     .map((id) => active[id])
     .filter((value): value is { expirationDate?: string | null } => Boolean(value) && typeof value === 'object');
-  if (!matches.length) return { active: hasActiveEntitlement(active, entitlementIds), expiresAt: null };
-  const dates = matches.map((value) => value.expirationDate ?? null);
+  const dates = matches.map((value) => value.expirationDate);
   if (dates.some((date) => date === null)) return { active: true, expiresAt: null };
   const latest = dates
-    .map((date) => Date.parse(date as string))
+    .filter((date): date is string => typeof date === 'string')
+    .map((date) => Date.parse(date))
     .filter(Number.isFinite)
     .sort((a, b) => b - a)[0];
-  return { active: true, expiresAt: latest ? new Date(latest).toISOString() : null };
+  if (latest === undefined) return { active: false, expiresAt: null };
+  return { active: true, expiresAt: new Date(latest).toISOString() };
 }
 
 /** A cached entitlement is trusted offline only until its known expiry. */
@@ -63,6 +91,6 @@ export function isCachedEntitlementValid(
   now: number = Date.now(),
 ): boolean {
   if (!snapshot.active) return false;
-  if (!snapshot.expiresAt) return true;
+  if (snapshot.expiresAt === null) return true;
   return Date.parse(snapshot.expiresAt) > now;
 }

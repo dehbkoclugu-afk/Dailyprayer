@@ -39,3 +39,9 @@ test('secondary screens use the shared top app bar', async () => {
     assert.match(await read(path), /<TopAppBar\b/, `${path} must use TopAppBar`);
   }
 });
+
+test('cold launches reach the onboarding decision before any payment modal', async () => {
+  const layout = await read('app/_layout.tsx');
+  assert.match(layout, /<Stack\s+initialRouteName="index"/);
+  assert.equal(layout.match(/<Stack\.Screen name="([^"]+)"/)?.[1], 'index');
+});

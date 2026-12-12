@@ -22,6 +22,9 @@ export default function Journal() {
   const artwork = useArtwork();
   const { t: tr, locale } = useT();
   const { prompt } = useLocalSearchParams<{ prompt?: string }>();
+  const locked = useJournalStore((s) => s.locked);
+  const [saving, setSaving] = useState(false);
+  const writing = useRef(false);
   const entries = useJournalStore((s) => s.entries);
   const add = useJournalStore((s) => s.add);
   const update = useJournalStore((s) => s.update);
@@ -40,18 +43,29 @@ export default function Journal() {
     [shown],
   );
 
-  const submit = () => {
-    if (!text.trim()) return;
-    if (editingId) {
-      update(editingId, text);
-      setEditingId(null);
-    } else {
-      add('gratitude', text);
-      completeStep('gratitude');
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      toast(translate('toast.gratitudeSaved'));
+  const showError = () => toast(tr('error.title'));
+
+  const submit = async () => {
+    if (!text.trim() || writing.current) return;
+    writing.current = true;
+    setSaving(true);
+    try {
+      if (editingId) {
+        await update(editingId, text);
+        setEditingId(null);
+      } else {
+        await add('gratitude', text);
+        completeStep('gratitude');
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+        toast(translate('toast.gratitudeSaved'));
+      }
+      setText('');
+    } catch {
+      showError();
+    } finally {
+      writing.current = false;
+      setSaving(false);
     }
-    setText('');
   };
 
   const beginEdit = (entry: JournalEntry) => {
@@ -65,11 +79,27 @@ export default function Journal() {
     setText('');
   };
 
-  const removeWithUndo = (entry: JournalEntry) => {
-    remove(entry.id);
+  const removeWithUndo = async (entry: JournalEntry) => {
+    try {
+      await remove(entry.id);
+    } catch {
+      showError();
+      return;
+    }
     if (editingId === entry.id) cancelEdit();
-    toast(translate('a11y.deleteEntry'), translate('today.undo'), () => restore(entry));
+    toast(translate('a11y.deleteEntry'), translate('today.undo'), () => void restore(entry).catch(showError));
   };
+
+  if (locked) {
+    return (
+      <Screen style={{ justifyContent: 'center', gap: spacing.lg }}>
+        <Ionicons name="lock-closed-outline" size={32} color={t.gold} />
+        <Text style={[ty.title, { color: t.ink }]}>{tr('journal.title')}</Text>
+        <Text accessibilityRole="alert" style={[ty.body, { color: t.ink }]}>{tr('error.body')}</Text>
+        <PillButton label={tr('paywall.retry')} onPress={() => void useJournalStore.persist.rehydrate()} />
+      </Screen>
+    );
+  }
 
   const composer = (
     <>
@@ -98,6 +128,7 @@ export default function Journal() {
             </Text>
             {editingId ? (
               <Pressable
+                disabled={saving}
                 onPress={cancelEdit}
                 accessibilityRole="button"
                 accessibilityLabel={tr('profile.cancel')}
@@ -114,6 +145,7 @@ export default function Journal() {
 
           <TextInput
             ref={inputRef}
+            editable={!saving}
             value={text}
             onChangeText={setText}
             placeholder={tr('journal.placeholderGratitude')}
@@ -124,7 +156,7 @@ export default function Journal() {
             style={{ marginTop: spacing.lg, minHeight: 100, ...ty.bodyInput, color: artwork.foreground.primary, textShadowColor: 'rgba(0,0,0,0.72)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 5, textAlignVertical: 'top' }}
           />
 
-          <PillButton label={tr('journal.save')} onPress={submit} disabled={!text.trim()} style={{ marginTop: spacing.sm }} />
+          <PillButton label={tr('journal.save')} onPress={submit} busy={saving} disabled={!text.trim()} style={{ marginTop: spacing.sm }} />
         </View>
       </ArtSlot>
 
@@ -149,6 +181,7 @@ export default function Journal() {
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             {item.kind !== 'verse' ? (
               <Pressable
+                disabled={saving}
                 onPress={() => beginEdit(item)}
                 accessibilityRole="button"
                 accessibilityLabel={`${tr('a11y.journalEntry')} · ${tr('journal.save')}`}
@@ -158,6 +191,7 @@ export default function Journal() {
               </Pressable>
             ) : null}
             <Pressable
+              disabled={saving}
               onPress={() => removeWithUndo(item)}
               accessibilityRole="button"
               accessibilityLabel={tr('a11y.deleteEntry')}

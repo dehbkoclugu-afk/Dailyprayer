@@ -17,7 +17,7 @@ import Animated, {
 import { useTheme } from '@/hooks/useTheme';
 import { useArtwork } from '@/hooks/useArtwork';
 import { type as ty } from '@/theme/typography';
-import { interaction, radius, spacing } from '@/theme/tokens';
+import { art as artColors, interaction, radius, spacing } from '@/theme/tokens';
 import { useT } from '@/i18n';
 import { getDirectionalIconName } from '@/i18n/direction';
 
@@ -71,7 +71,7 @@ export function RitualCard({ icon, title, subtitle, done, locked, featured = fal
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${title}${done ? `, ${tr('today.undoCompletion')}` : ''}`}
+      accessibilityLabel={`${title}, ${done ? tr('today.undoCompletion') : subtitle}`}
       accessibilityHint={locked ? tr('today.unlock') : undefined}
       accessibilityState={{ selected: done }}
       style={({ pressed }) => ({
@@ -91,7 +91,7 @@ export function RitualCard({ icon, title, subtitle, done, locked, featured = fal
       {art && hasArt ? (
         <ArtSlot
           id={art}
-          scrim="soft"
+          scrim="readable"
           radius={radius.card}
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
         />
@@ -100,8 +100,8 @@ export function RitualCard({ icon, title, subtitle, done, locked, featured = fal
         <LinearGradient
           pointerEvents="none"
           colors={done
-            ? ['rgba(8,10,18,0.70)', 'rgba(8,10,18,0.38)', 'rgba(8,10,18,0.08)']
-            : ['rgba(8,10,18,0.14)', 'rgba(8,10,18,0.48)', 'rgba(8,10,18,0.20)']}
+            ? ['rgba(8,10,18,0.55)', 'rgba(8,10,18,0.46)', 'rgba(8,10,18,0.36)']
+            : ['rgba(8,10,18,0.08)', 'rgba(8,10,18,0.42)', 'rgba(8,10,18,0.56)']}
           start={done ? { x: 0, y: 0.5 } : { x: 0.5, y: 0 }}
           end={done ? { x: 1, y: 0.5 } : { x: 0.5, y: 1 }}
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
@@ -129,7 +129,7 @@ export function RitualCard({ icon, title, subtitle, done, locked, featured = fal
           width: '100%',
           flexDirection: done ? 'row' : 'column',
           alignItems: done ? 'center' : hasArt ? 'center' : 'flex-start',
-          paddingHorizontal: done ? spacing.sm : hasArt ? spacing.xl : 0,
+          paddingHorizontal: done ? spacing.sm : 0,
           paddingRight: done ? spacing.xxxl : undefined,
         }}
       >
@@ -149,7 +149,6 @@ export function RitualCard({ icon, title, subtitle, done, locked, featured = fal
         </View>
         <View style={{ flex: done ? 1 : undefined, alignItems: done ? 'flex-start' : hasArt ? 'center' : 'flex-start' }}>
           <Text
-            numberOfLines={done ? 1 : 2}
             style={{
               ...ty.bodyStrong,
               textAlign: done ? 'left' : hasArt ? 'center' : 'left',
@@ -160,7 +159,6 @@ export function RitualCard({ icon, title, subtitle, done, locked, featured = fal
             {title}
           </Text>
           <Text
-            numberOfLines={1}
             style={{
               ...ty.labelRegular,
               textAlign: done ? 'left' : hasArt ? 'center' : 'left',
@@ -175,7 +173,7 @@ export function RitualCard({ icon, title, subtitle, done, locked, featured = fal
       </View>
       {done ? (
         <Animated.View entering={reduceMotion ? undefined : ZoomIn.springify().damping(12)} style={{ position: 'absolute', right: spacing.lg, top: 29 }}>
-          <Ionicons name="checkmark-circle" size={26} color={t.gold} />
+          <Ionicons name="checkmark-circle" size={26} color={hasArt ? artColors.highlight : t.gold} />
         </Animated.View>
       ) : locked ? (
         <Ionicons name="lock-closed-outline" size={22} color={chevColor} style={{ position: 'absolute', right: spacing.lg, top: spacing.lg }} />

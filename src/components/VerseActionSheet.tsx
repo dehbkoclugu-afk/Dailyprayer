@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { Modal, Pressable, Share, Text, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Alert, Modal, Pressable, Share, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -60,6 +60,7 @@ export function VerseActionSheet({
   const clearMark = useHighlightStore((s) => s.clear);
   const bookmarks = useBookmarkStore((s) => s.bookmarks);
   const toggleBookmark = useBookmarkStore((s) => s.toggle);
+  const [saving, setSaving] = useState(false);
   const addJournal = useJournalStore((s) => s.add);
   const readerA11y = getReaderAccessibilityCopy(locale);
 
@@ -107,11 +108,19 @@ export function VerseActionSheet({
     onClose();
   };
 
-  const onSaveJournal = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    addJournal('verse', verse.text, verse.ref);
-    toast(tr('verse.saved'));
-    onClose();
+  const onSaveJournal = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await addJournal('verse', verse.text, verse.ref);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      toast(tr('verse.saved'));
+      onClose();
+    } catch {
+      Alert.alert(tr('journal.title'), tr('error.title'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const action = (icon: keyof typeof Ionicons.glyphMap, label: string, onPress: () => void, active = false) => (

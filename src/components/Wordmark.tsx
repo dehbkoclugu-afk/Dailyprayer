@@ -23,7 +23,7 @@ export function Wordmark({ size = 22, color }: Props) {
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start' }} accessibilityLabel="Selaora">
-      <Text style={seg}>Lum</Text>
+      <Text style={seg}>S</Text>
       <View style={{ alignItems: 'center' }}>
         {/* gold tittle floating above the e */}
         <View
@@ -38,7 +38,7 @@ export function Wordmark({ size = 22, color }: Props) {
         />
         <Text style={seg}>e</Text>
       </View>
-      <Text style={seg}>n</Text>
+      <Text style={seg}>laora</Text>
     </View>
   );
 }

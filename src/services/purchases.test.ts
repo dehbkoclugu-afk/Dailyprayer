@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   classifyPurchaseError,
   entitlementSnapshot,
+  freeTrial,
   hasActiveEntitlement,
   isCachedEntitlementValid,
   planIdForPackage,
@@ -58,4 +59,25 @@ test('expired cached entitlements are not trusted offline', () => {
   assert.equal(isCachedEntitlementValid({ active: true, expiresAt: '2026-07-01T00:00:00Z' }, now), true);
   assert.equal(isCachedEntitlementValid({ active: true, expiresAt: null }, now), true);
   assert.equal(isCachedEntitlementValid({ active: false, expiresAt: null }, now), false);
+});
+
+test('Android derives trial copy from the selected Play offer even with unknown intro eligibility', () => {
+  const freePhase = { billingPeriod: { unit: 'WEEK', value: 1 }, billingCycleCount: 1 };
+  const product = { introPrice: null, defaultOption: { freePhase } };
+  assert.deepEqual(freeTrial('android', product, false), { trialEligible: true, trialDays: 7 });
+  assert.equal(freeTrial('android', { ...product, defaultOption: null }, true).trialEligible, false);
+});
+
+test('iOS requires both zero price and eligibility for trial copy', () => {
+  const introPrice = { price: 0, periodUnit: 'DAY', periodNumberOfUnits: 7, cycles: 1 };
+  const product = { defaultOption: null, introPrice };
+  assert.deepEqual(freeTrial('ios', product, true), { trialEligible: true, trialDays: 7 });
+  assert.equal(freeTrial('ios', product, false).trialEligible, false);
+  assert.equal(freeTrial('ios', { ...product, introPrice: { ...introPrice, price: 1 } }, true).trialEligible, false);
+});
+
+test('malformed expiry never creates an offline lifetime entitlement', () => {
+  for (const entry of [{}, { expirationDate: 'bad' }, { expirationDate: '' }]) {
+    assert.equal(isCachedEntitlementValid(entitlementSnapshot({ plus: entry }, ['plus'])), false);
+  }
 });

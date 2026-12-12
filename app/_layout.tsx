@@ -13,8 +13,9 @@ import { useTheme } from '@/hooks/useTheme';
 import { useStreakStore } from '@/state/useStreakStore';
 import { useUserStore } from '@/state/useUserStore';
 import { PERSISTED_STORES, waitForHydration } from '@/state/hydration';
+import { JOURNAL_KEY } from '@/state/journalStorage';
 import { hasUnreadableStorage } from '@/state/safePersistStorage';
-import { initPurchases } from '@/services/purchases';
+import { refreshPurchases } from '@/services/purchases';
 import { syncMetaSdk } from '@/services/metaSdk';
 import { syncReminders } from '@/services/notifications';
 import { dayKey } from '@/lib/dates';
@@ -23,7 +24,7 @@ import { reportError } from '@/lib/reportError';
 import { initErrorMonitoring } from '@/lib/errorMonitoring';
 import { loadInstalledBiblePack } from '@/services/biblePacks';
 import { registerDownloadedBiblePack } from '@/data/bibleFull';
-import { isBundledScriptureLocale, isGatedScriptureLocale, resolveSystemScriptureLocale } from '@/i18n/scripture';
+import { restoreScriptureSelection } from '@/i18n/scripture';
 import { resolveLocale, resolveRequestedApplicationLocale, translate } from '@/i18n';
 import { getApplicationDirection, isApplicationRTL } from '@/i18n/direction';
 import {
@@ -48,6 +49,14 @@ initErrorMonitoring();
 const RETIRED_STORAGE_KEYS = ['lumen-bible'];
 
 const noopSubscribe = () => () => {};
+
+async function restoreScripturePack() {
+  try {
+    await restoreScriptureSelection(loadInstalledBiblePack, registerDownloadedBiblePack);
+  } catch (error) {
+    reportError(error, 'restore-scripture-pack');
+  }
+}
 
 function reminderState() {
   const streak = useStreakStore.getState();
@@ -116,30 +125,9 @@ export default function RootLayout() {
     let unsubscribe = () => {};
 
     const restoreScripture = () => {
-      const user = useUserStore.getState();
-      const preference = user.scriptureLocale;
-      if (preference !== 'system' && isGatedScriptureLocale(preference)) {
-        user.setScriptureLocale('system');
+      void restoreScripturePack().then(() => {
         if (active) setScriptureReady(true);
-        return;
-      }
-      const scripture = preference === 'system' ? resolveSystemScriptureLocale() : preference;
-      if (isBundledScriptureLocale(scripture)) {
-        if (active) setScriptureReady(true);
-        return;
-      }
-      loadInstalledBiblePack(scripture)
-        .then((pack) => {
-          if (pack) registerDownloadedBiblePack(pack);
-          else if (preference !== 'system') user.setScriptureLocale('system');
-        })
-        .catch((error) => {
-          reportError(error, 'restore-scripture-pack');
-          if (preference !== 'system') user.setScriptureLocale('system');
-        })
-        .finally(() => {
-          if (active) setScriptureReady(true);
-        });
+      });
     };
 
     if (useUserStore.persist.hasHydrated()) restoreScripture();
@@ -188,17 +176,9 @@ export default function RootLayout() {
   const [storageFailed, setStorageFailed] = useState(false);
   const retryStorage = async () => {
     await Promise.all(PERSISTED_STORES.map((store) => Promise.resolve(store.persist.rehydrate()).catch(() => {})));
-    if (hasUnreadableStorage()) return;
+    if (hasUnreadableStorage(JOURNAL_KEY)) return;
     const user = useUserStore.getState();
-    if (user.scriptureLocale !== 'system' && isGatedScriptureLocale(user.scriptureLocale)) {
-      user.setScriptureLocale('system');
-    }
-    const scripture = user.scriptureLocale === 'system' ? resolveSystemScriptureLocale() : user.scriptureLocale;
-    if (!isBundledScriptureLocale(scripture)) {
-      const pack = await loadInstalledBiblePack(scripture).catch(() => null);
-      if (pack) registerDownloadedBiblePack(pack);
-      else user.setScriptureLocale('system');
-    }
+    await restoreScripturePack();
     const locale = resolveRequestedApplicationLocale(user.language);
     if (!(BUNDLED_APPLICATION_CONTENT_LOCALES as readonly string[]).includes(locale)) {
       await restoreInstalledApplicationLocale(locale, {
@@ -213,7 +193,7 @@ export default function RootLayout() {
     let active = true;
     waitForHydration().then(() => {
       if (!active) return;
-      if (hasUnreadableStorage()) {
+      if (hasUnreadableStorage(JOURNAL_KEY)) {
         setStorageFailed(true);
         return;
       }
@@ -226,8 +206,10 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (!hydrated) return;
-    initPurchases();
-    void syncMetaSdk(useUserStore.getState().adMeasurementEnabled);
+    void refreshPurchases();
+    const { adMeasurementEnabled, onboarded } = useUserStore.getState();
+    // Keep first launch free of tracking prompts without delaying Android installs.
+    void syncMetaSdk(adMeasurementEnabled, onboarded);
     useStreakStore.getState().tickToday();
     syncReminders(reminderState()).catch((error) => reportError(error, 'reminders'));
     AsyncStorage.multiRemove(RETIRED_STORAGE_KEYS).catch(() => {});
@@ -239,6 +221,7 @@ export default function RootLayout() {
     if (!hydrated) return;
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
+      void refreshPurchases();
       useStreakStore.getState().tickToday();
       syncReminders(reminderState()).catch((error) => reportError(error, 'reminders'));
     });
@@ -254,8 +237,9 @@ export default function RootLayout() {
     };
     const unsubscribeUser = useUserStore.subscribe((state, previous) => {
       if (state.language !== previous.language || state.quiz.prayerTime !== previous.quiz.prayerTime) resync();
-      if (state.adMeasurementEnabled !== previous.adMeasurementEnabled) {
-        void syncMetaSdk(state.adMeasurementEnabled);
+      const finishedSetup = Platform.OS === 'ios' && state.onboarded && !previous.onboarded;
+      if (state.adMeasurementEnabled !== previous.adMeasurementEnabled || finishedSetup) {
+        void syncMetaSdk(state.adMeasurementEnabled, state.onboarded);
       }
     });
     const unsubscribeStreak = useStreakStore.subscribe((state, previous) => {
@@ -317,6 +301,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, direction }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
+        initialRouteName="index"
         screenOptions={({ route }) => ({
           headerShown: false,
           contentStyle: { backgroundColor: t.bg, direction },
@@ -325,11 +310,13 @@ export default function RootLayout() {
             : sharedAxisMotion.animation,
         })}
       >
+        <Stack.Screen name="index" />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
         <Stack.Screen name="player" options={{ presentation: 'modal' }} />
         <Stack.Screen name="devotional" options={{ presentation: 'card' }} />
         <Stack.Screen name="legal" options={{ presentation: 'card' }} />
-        <Stack.Screen name="plan" options={{ presentation: 'card' }} />
+        <Stack.Screen name="plan/[id]/index" options={{ presentation: 'card' }} />
+        <Stack.Screen name="plan/[id]/[day]" options={{ presentation: 'card' }} />
         <Stack.Screen name="scripture-language" options={{ presentation: 'card' }} />
         <Stack.Screen name="scripture-source" options={{ presentation: 'card' }} />
         <Stack.Screen name="application-language" options={{ presentation: 'card' }} />

@@ -30,7 +30,9 @@ Every day, Selaora gives you:
 • A guided prayer for whatever you're carrying — anxiety, gratitude, sleep, family, strength
 • A private gratitude and prayer journal encrypted locally on your device
 
-Read the Bible offline, listen to chapter audio, search across all 66 books, highlight verses that speak to you, and follow reading plans from a 7-day reset to the whole Bible in a year. Supports 38 UI languages with an independent Bible translation selector.
+Listen to guided prayers using a compatible voice on your device.
+
+Read the Bible offline, search across all 66 books, highlight verses that speak to you, and follow reading plans from a 7-day reset to the whole Bible in a year. Supports 38 UI languages with an independent Bible translation selector.
 
 Selaora is calm by design — no ads, no noise, no account required. Just scripture, prayer, and space to breathe.
 
@@ -61,7 +63,9 @@ Her gün Selaora sana şunları sunar:
 • Taşıdığın her şey için rehberli bir dua — kaygı, şükran, uyku, aile, güç
 • Cihazında yerel olarak AES-GCM ile şifrelenen özel bir dua ve şükran günlüğü
 
-Kutsal Kitap'ı çevrimdışı oku, sesli bölümleri dinle, 66 kitabın tamamında arama yap, sana dokunan ayetleri vurgula ve 7 günlük bir başlangıçtan bir yılda tüm Kutsal Kitap'a uzanan okuma planlarını takip et. 38 arayüz dili ve bağımsız Kutsal Kitap çeviri seçimi sunar.
+Cihazında uygun bir Türkçe ses varsa rehberli duaları dinleyebilirsin.
+
+Kutsal Kitap'ı çevrimdışı oku, 66 kitabın tamamında arama yap, sana dokunan ayetleri vurgula ve 7 günlük bir başlangıçtan bir yılda tüm Kutsal Kitap'a uzanan okuma planlarını takip et. 38 arayüz dili ve bağımsız Kutsal Kitap çeviri seçimi sunar.
 
 Selaora tasarım gereği sakindir — reklam yok, hesap zorunluluğu yok, gürültü yok. Yalnızca kutsal metin, dua ve nefes alacak alan.
 
@@ -88,7 +92,9 @@ Cada día, Selaora te ofrece:
 • Una oración guiada para lo que llevas — ansiedad, gratitud, sueño, familia, fuerza
 • Un diario privado de oración y gratitud cifrado localmente en tu dispositivo
 
-Lee la Biblia sin conexión, escucha capítulos en audio, busca entre los 66 libros, resalta versículos y sigue planes de lectura desde 7 días hasta toda la Biblia en un año, con soporte en 38 idiomas.
+Escucha las oraciones guiadas con una voz compatible de tu dispositivo.
+
+Lee la Biblia sin conexión, busca entre los 66 libros, resalta versículos y sigue planes de lectura desde 7 días hasta toda la Biblia en un año, con soporte en 38 idiomas.
 
 Selaora es sereno por diseño — sin anuncios, sin cuentas obligatorias, sin ruido.
 
@@ -115,7 +121,9 @@ Todos os dias, o Selaora oferece:
 • Uma oração guiada para o que você carrega — ansiedade, gratidão, sono, família, força
 • Um diário privado de oração e gratidão criptografado localmente no dispositivo
 
-Leia a Bíblia offline, ouça capítulos em áudio, pesquise nos 66 livros, destaque versículos e siga planos de leitura de 7 dias até a Bíblia inteira em um ano, com suporte a 38 idiomas.
+Ouça orações offline em português do Brasil. Com o Selaora Plus, escolha a versão curta ou a de três minutos das orações para dormir. Use o temporizador para repetir a oração por 5, 10, 15 ou 30 minutos.
+
+Leia a Bíblia offline, pesquise nos 66 livros, destaque versículos e siga planos de leitura de 7 dias até a Bíblia inteira em um ano, com suporte a 38 idiomas.
 
 Selaora é sereno por design — sem anúncios, sem necessidade de conta, sem ruído.
 
@@ -128,7 +136,7 @@ Desbloqueie toda a biblioteca de orações guiadas e para dormir, todos os plano
 
 **App name:** Selaora : Prière et Bible
 **Subtitle:** Verset du jour et sérénité
-**Short description (GP):** Verset du jour, prières guidées, Bible audio et journal chiffré — sans pub.
+**Short description (GP):** Verset du jour, prières guidées, Bible et journal chiffré — sans pub.
 **Keywords (AS):** bible,priere,verset du jour,meditation,chretien,foi,sommeil,ecriture,jesus,dieu,journal,calme,devotion
 
 **Promo text:** Une habitude quotidienne de deux minutes : un verset, une méditation, une prière guidée et un moment de gratitude — apaisant et sans publicité.
@@ -142,7 +150,9 @@ Chaque jour, Selaora vous offre :
 • Une prière guidée pour ce que vous portez — anxiété, gratitude, sommeil, famille, force
 • Un journal privé de prière et de gratitude chiffré localement sur votre appareil
 
-Lisez la Bible hors ligne, écoutez les chapitres audio, recherchez dans les 66 livres, surlignez des versets et suivez des plans de lecture de 7 jours à toute la Bible en un an, avec 38 langues d'interface.
+Écoutez les prières guidées avec une voix compatible sur votre appareil.
+
+Lisez la Bible hors ligne, recherchez dans les 66 livres, surlignez des versets et suivez des plans de lecture de 7 jours à toute la Bible en un an, avec 38 langues d'interface.
 
 Selaora est apaisant par nature — sans publicité, sans compte requis, sans bruit.
 
@@ -169,7 +179,9 @@ Jeden Tag schenkt dir Selaora:
 • Ein geführtes Gebet für das, was du trägst — Angst, Dankbarkeit, Schlaf, Familie, Kraft
 • Ein privates Gebets- und Dankbarkeitstagebuch, lokal auf deinem Gerät verschlüsselt
 
-Lies die Bibel offline, höre Kapitel-Audio, durchsuche alle 66 Bücher, markiere Verse und folge Leseplänen vom 7-Tage-Neustart bis zur ganzen Bibel in einem Jahr — mit 38 Sprachen.
+Höre geführte Gebete mit einer passenden Stimme auf deinem Gerät.
+
+Lies die Bibel offline, durchsuche alle 66 Bücher, markiere Verse und folge Leseplänen vom 7-Tage-Neustart bis zur ganzen Bibel in einem Jahr — mit 38 Sprachen.
 
 Selaora ist von Grund auf ruhig — keine Werbung, kein Konto nötig, kein Lärm.
 
