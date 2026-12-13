@@ -38,6 +38,14 @@ test('v0 localized Catholic book names take precedence over Protestant offsets',
     ({ book: 12, verse: 0, chapter: 0, ref: title + ' 1:1' }));
   assert.deepEqual(decode('bookmarks', { bookmarks }, 0).bookmarks.map((m: { code: string }) => m.code),
     ['TOB', '1MA', 'ESG']);
+  const legacy = [
+    { book: 49, ref: 'Ivanu 3:16', chapter: 2, verse: 15 },
+    { book: 40, ref: 'Estera 1:1', chapter: 0, verse: 0 },
+    { book: 72, ref: 'Otkrivenje 1:1', chapter: 0, verse: 0 },
+    { book: 49, ref: 'Philippians 1:1', chapter: 0, verse: 0 },
+  ];
+  assert.deepEqual(decode('bookmarks', { bookmarks: legacy }, 0).bookmarks.map((m: { code: string }) => m.code),
+    ['JHN', 'ESG', 'REV', 'PHP']);
 });
 
 test('malformed fields retain valid siblings and cannot replace store methods', () => {
