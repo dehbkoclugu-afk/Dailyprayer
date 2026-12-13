@@ -12,6 +12,7 @@
     "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "com.lumen.dailyprayer",
+      "appleTeamId": "96ZFX35764",
       "supportsTablet": false,
       "icon": "./assets/icon.png",
       "infoPlist": {
@@ -170,6 +171,9 @@
       ],
       "./plugins/withMetaAndroidInit"
     ],
+    "extra": {
+      "eas": { "projectId": "f7604046-69b3-4d21-bda4-8f3b10fdee94" }
+    },
     "experiments": {
       "typedRoutes": true
     }

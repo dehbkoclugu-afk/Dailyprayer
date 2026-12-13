@@ -45,6 +45,12 @@ jobs:
           npm test
           npm run release:verify:claims
 
+      - name: Use the public iOS product configuration for the simulator
+        run: |
+          if [ -z "$EXPO_PUBLIC_REVENUECAT_IOS_KEY" ]; then
+            node -e 'console.log("EXPO_PUBLIC_REVENUECAT_IOS_KEY="+require("./eas.json").build.production.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY)' >> "$GITHUB_ENV"
+          fi
+
       - name: Generate iOS project
         run: npx expo prebuild --platform ios --no-install
 
@@ -79,3 +85,15 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             build
+
+      - name: Capture iPhone screens
+        run: bash scripts/capture-ios-store.sh
+
+      - name: Save iPhone screens for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selaora-iphone
+          path: apple-captures/
+          retention-days: 5
+          if-no-files-found: error

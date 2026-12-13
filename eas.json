@@ -35,7 +35,7 @@
       "ios": {
         "appleId": "dehbkoclugu@gmail.com",
         "ascAppId": "6844884203",
-        "appleTeamId": "REPLACE_WITH_APPLE_TEAM_ID"
+        "appleTeamId": "96ZFX35764"
       },
       "android": {
         "serviceAccountKeyPath": "./secrets/play-service-account.json",
