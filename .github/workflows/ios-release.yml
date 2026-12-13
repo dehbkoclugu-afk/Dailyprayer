@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 60
     env:
       EXPO_PUBLIC_REVENUECAT_IOS_KEY: ${{ secrets.EXPO_PUBLIC_REVENUECAT_IOS_KEY }}
-      EXPO_PUBLIC_REVENUECAT_ENTITLEMENT_ID: plus
+      EXPO_PUBLIC_REVENUECAT_ENTITLEMENT_ID: "Lumen Plus"
       EXPO_PUBLIC_SUPPORT_EMAIL: dehbkoclugu@gmail.com
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
 

@@ -12,7 +12,7 @@ const REQUIRED = {
   ],
   'trial-eligibility': [
     ['src/services/purchases.ts', /checkTrialOrIntroductoryPriceEligibility/],
-    ['src/services/purchases.ts', /freeTrial\(Platform\.OS, pkg\.product, eligible\)/],
+    ['src/services/purchases.ts', /freeTrial\(Platform\.OS, product, eligible\)/],
     ['src/services/purchases.logic.ts', /iosEligible && intro\?\.price === 0/],
     ['src/services/purchases.logic.ts', /defaultOption\?\.freePhase/],
     ['app/paywall.tsx', /plan\.trialEligible/],

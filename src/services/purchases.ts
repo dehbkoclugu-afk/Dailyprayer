@@ -4,14 +4,15 @@
  */
 import { Linking, Platform } from 'react-native';
 import Constants from 'expo-constants';
-import type { CustomerInfo, PurchasesPackage } from 'react-native-purchases';
+import type { CustomerInfo, PurchasesPackage, PurchasesStoreProduct } from 'react-native-purchases';
 import { useEntitlementStore } from '@/state/useEntitlementStore';
 import { useUserStore } from '@/state/useUserStore';
 import { reportError } from '@/lib/reportError';
 import { logMetaPurchase } from './metaSdk';
 import {
   classifyPurchaseError,
-  entitlementSnapshot,
+  matchesPlan,
+  plusSnapshot,
   isCachedEntitlementValid,
   planIdForPackage,
   freeTrial,
@@ -23,6 +24,7 @@ export type { PlanId } from './purchases.logic';
 export interface PurchasePlan {
   id: PlanId;
   storePackage: PurchasesPackage | null;
+  playProduct?: PurchasesStoreProduct;
   price: string;
   monthlyPrice: string | null;
   trialEligible: boolean;
@@ -58,6 +60,7 @@ const entitlementIds = Array.from(
   new Set(
     [
       configuredEntitlementId,
+      'Lumen Plus',
       'plus',
       'Lumen Pro',
       'lumen_pro',
@@ -75,7 +78,7 @@ let refreshPromise: Promise<void> | null = null;
 /** Do not let an expired SDK cache re-enable a lapsed offline subscription. */
 function applyCustomerInfo(info: CustomerInfo): boolean {
   revision++;
-  const snapshot = entitlementSnapshot(info.entitlements.active, entitlementIds);
+  const snapshot = plusSnapshot(info, entitlementIds);
   const active = isCachedEntitlementValid(snapshot);
   useEntitlementStore.getState().setEntitlement({ ...snapshot, active });
   return active;
@@ -116,6 +119,10 @@ export function refreshPurchases(): Promise<void> {
   return refreshPromise;
 }
 
+function displayPrice(product: PurchasesStoreProduct): string {
+  return product.defaultOption?.fullPricePhase?.price.formatted ?? product.priceString;
+}
+
 export async function loadPlans(): Promise<PurchaseCatalog> {
   await initPurchases();
   if (!rc) {
@@ -129,35 +136,45 @@ export async function loadPlans(): Promise<PurchaseCatalog> {
     const offering = (await rc.getOfferings()).current;
     if (!offering) return { status: 'unavailable', plans: [], mock: false };
 
-    const seen = new Set<PlanId>();
-    const recognized = offering.availablePackages.flatMap((pkg) => {
+    const recognized: { id: PlanId; pkg: PurchasesPackage | null; product: PurchasesStoreProduct }[] = [];
+    for (const pkg of offering.availablePackages) {
       const id = planIdForPackage(pkg.packageType, pkg.identifier);
-      if (!id || seen.has(id)) return [];
-      seen.add(id);
-      return [{ id, pkg }];
-    });
+      if (!id || recognized.some((plan) => plan.id === id) || !matchesPlan(Platform.OS, id, pkg.product)) continue;
+      recognized.push({ id, pkg, product: pkg.product });
+    }
+
+    // The retired "yearly" base plan actually renewed monthly. While the default
+    // offering still refers to it, look up only its replacement in this storefront.
+    if (Platform.OS === 'android' && offering.identifier === 'default'
+      && !recognized.some(({ id }) => id === 'annual')) {
+      const products = await rc.getProducts(['lumen_plus']).catch(() => []);
+      const product = products.find((item) =>
+        item.identifier === 'lumen_plus:annual-v2' && matchesPlan('android', 'annual', item));
+      if (product) recognized.unshift({ id: 'annual', pkg: null, product });
+    }
     if (recognized.length === 0) {
       return { status: 'unavailable', plans: [], mock: false };
     }
 
     const eligibility: Record<string, { status: number }> = Platform.OS === 'ios'
       ? await rc.checkTrialOrIntroductoryPriceEligibility(
-          recognized.map(({ pkg }) => pkg.product.identifier),
+          recognized.map(({ product }) => product.identifier),
         ).catch(() => ({}))
       : {};
 
     return {
       status: 'ready',
       mock: false,
-      plans: recognized.map(({ id, pkg }) => {
-        const eligible = eligibility[pkg.product.identifier]?.status ===
+      plans: recognized.map(({ id, pkg, product }) => {
+        const eligible = eligibility[product.identifier]?.status ===
           rc!.INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE;
         return {
           id,
           storePackage: pkg,
-          price: pkg.product.priceString,
-          monthlyPrice: pkg.product.pricePerMonthString,
-          ...freeTrial(Platform.OS, pkg.product, eligible),
+          ...(!pkg ? { playProduct: product } : {}),
+          price: displayPrice(product),
+          monthlyPrice: product.pricePerMonthString,
+          ...freeTrial(Platform.OS, product, eligible),
         };
       }),
     };
@@ -177,19 +194,23 @@ export async function purchase(plan: PurchasePlan): Promise<PurchaseResult> {
   try {
     // A timed-out request may resolve after a retry. Only charge the displayed offer.
     const pkg = plan.storePackage;
-    if (!pkg) return { status: 'unavailable' };
-    const option = Platform.OS === 'android' ? pkg.product.defaultOption : null;
+    const product = pkg?.product ?? plan.playProduct;
+    if (!product || !matchesPlan(Platform.OS, plan.id, product) || plan.price !== displayPrice(product)) {
+      return { status: 'unavailable' };
+    }
+    const option = Platform.OS === 'android' ? product.defaultOption : null;
+    if (!option && !pkg) return { status: 'unavailable' };
     const { customerInfo } = option
       ? await rc.purchaseSubscriptionOption(option)
-      : await rc.purchasePackage(pkg);
+      : await rc.purchasePackage(pkg!);
     if (!applyCustomerInfo(customerInfo)) return { status: 'failed' };
-    const isTrial = entitlementIds.some(
+    const isTrial = Boolean(option?.freePhase) || entitlementIds.some(
       (id) => customerInfo.entitlements.active[id]?.periodType === 'TRIAL',
     );
     void logMetaPurchase(useUserStore.getState().adMeasurementEnabled, {
       planId: plan.id,
-      price: pkg.product.price,
-      currencyCode: pkg.product.currencyCode,
+      price: product.price,
+      currencyCode: product.currencyCode,
       isTrial,
     });
     return { status: 'purchased' };

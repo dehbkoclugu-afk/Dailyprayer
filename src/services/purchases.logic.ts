@@ -1,3 +1,5 @@
+import type { CustomerInfo, PurchasesStoreProduct } from 'react-native-purchases';
+
 interface TrialProduct {
   introPrice: { price: number; periodUnit: string; periodNumberOfUnits: number; cycles: number } | null;
   defaultOption: {
@@ -93,4 +95,43 @@ export function isCachedEntitlementValid(
   if (!snapshot.active) return false;
   if (snapshot.expiresAt === null) return true;
   return Date.parse(snapshot.expiresAt) > now;
+}
+
+/** A package name is marketing metadata. Check the product and the actual renewal. */
+export function matchesPlan(platform: string, id: PlanId, product: PurchasesStoreProduct): boolean {
+  if (!product.priceString?.trim() || !(product.price > 0)) return false;
+  if (id === 'lifetime') {
+    const sku = platform === 'ios' ? 'selaora_lifetime' : 'lumen_lifetime';
+    return product.identifier === sku && product.productCategory === 'NON_SUBSCRIPTION'
+      && !product.subscriptionPeriod && !product.defaultOption;
+  }
+  const periods = id === 'monthly' ? ['P1M'] : ['P1Y', 'P12M'];
+  if (product.productCategory !== 'SUBSCRIPTION' || !periods.includes(product.subscriptionPeriod ?? '')) {
+    return false;
+  }
+  if (platform === 'ios') return product.identifier === 'selaora_' + id;
+  const option = product.defaultOption;
+  if (platform !== 'android' || !option || option.isPrepaid || option.productId !== 'lumen_plus') return false;
+  const base = option.id.split(':')[0];
+  const allowed = id === 'monthly' ? base === 'monthly' : base === 'annual-v2' || base === 'annualbr';
+  const renewal = option.fullPricePhase;
+  return allowed && product.identifier === 'lumen_plus:' + base
+    && option.storeProductId === product.identifier
+    && periods.includes(option.billingPeriod?.iso8601 ?? '')
+    && periods.includes(renewal?.billingPeriod.iso8601 ?? '')
+    && !!renewal?.price.formatted && renewal.price.amountMicros > 0;
+}
+
+/** Play can report a paid plan before the offering and entitlement mappings catch up. */
+export function plusSnapshot(info: CustomerInfo, ids: readonly string[]): EntitlementSnapshot {
+  const mapped = entitlementSnapshot(info.entitlements.active, ids);
+  if (isCachedEntitlementValid(mapped)) return mapped;
+  for (const sku of info.activeSubscriptions ?? []) {
+    if (sku !== 'lumen_plus:annual-v2' && sku !== 'lumen_plus') continue;
+    const sub = info.subscriptionsByProductIdentifier?.[sku];
+    if (!sub?.isActive || sub.refundedAt || sub.store !== 'PLAY_STORE' || !sub.expiresDate) continue;
+    const snapshot = { active: true, expiresAt: sub.expiresDate };
+    if (isCachedEntitlementValid(snapshot)) return snapshot;
+  }
+  return mapped;
 }

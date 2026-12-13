@@ -21,7 +21,7 @@
       "env": {
         "SENTRY_DISABLE_AUTO_UPLOAD": "true",
         "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "appl_PIruLIKlxSWVsmMJLWAYbRAXTXV",
-        "EXPO_PUBLIC_REVENUECAT_ENTITLEMENT_ID": "plus",
+        "EXPO_PUBLIC_REVENUECAT_ENTITLEMENT_ID": "Lumen Plus",
         "EXPO_PUBLIC_SUPPORT_EMAIL": "dehbkoclugu@gmail.com"
       },
       "ios": {
