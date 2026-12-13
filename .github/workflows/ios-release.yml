@@ -71,6 +71,9 @@ jobs:
       - name: Install CocoaPods
         run: cd ios && pod install --repo-update
 
+      - name: Enable simulator route capture
+        run: node scripts/prepare-ios-capture.mjs
+
       - name: Compile iOS Release Simulator build
         shell: bash
         run: |

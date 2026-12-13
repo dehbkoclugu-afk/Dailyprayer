@@ -21,25 +21,37 @@ xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$app"
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
 mkdir -p apple-captures
+docs="$(xcrun simctl get_app_container "$device" "$bundle" data)/Documents"
+mkdir -p "$docs"
 for lang in en tr es de fr pt; do
   mkdir -p "apple-captures/$lang"
   xcrun simctl terminate "$device" "$bundle" || true
+  echo welcome > "$docs/capture-request"
+  : > "$docs/capture-ready"
   xcrun simctl launch "$device" "$bundle" -AppleLanguages "($lang)"
-  sleep 6
   capture() {
-    xcrun simctl openurl "$device" "lumen://$1"
+    echo "$1" > "$docs/capture-tmp"
+    mv "$docs/capture-tmp" "$docs/capture-request"
+    for _ in $(seq 1 50); do
+      if [[ "$(cat "$docs/capture-ready")" == "$1" ]]; then break; fi
+      sleep 0.6
+    done
     sleep "$2"
     xcrun simctl io "$device" screenshot --type=png "apple-captures/$lang/$3.png"
+    test "$(cat "$docs/capture-ready")" = "$1"
   }
-  capture today 3 01-today
-  capture pray 3 02-pray
-  capture 'player?id=morning-light' 3 03-player
-  capture 'plan/peace-7' 3 04-plan
+  capture welcome 1 00-welcome
+  capture '/(tabs)/today' 1 01-today
+  capture '/(tabs)/pray' 1 02-pray
+  capture '/plan/peace-7' 1 04-plan
   if [[ "$lang" != fr && "$lang" != pt ]]; then
-    capture bible 3 05-bible
-    capture 'read?b=PSA&c=22' 3 06-reader
+    capture '/(tabs)/bible' 1 05-bible
+    capture '/read?b=PSA&c=22' 1 06-reader
   fi
+  capture '/player?id=morning-light' 1 03-player
   if [[ "$lang" == en ]]; then
-    capture paywall 18 07-review
+    capture '/paywall' 16 07-review
+    capture '/(tabs)/today' 1 08-return
+    capture '/paywall?catalog=test' 2 09-catalog
   fi
 done
