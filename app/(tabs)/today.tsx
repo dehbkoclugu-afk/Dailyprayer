@@ -64,7 +64,7 @@ export default function Today() {
   const today = dayKey(now);
   const [shuffled, setShuffled] = useState<ShuffledVerse | null>(null);
   const alternate = currentShuffle(shuffled, today, scriptureLocale);
-  const shownVerse = alternate ?? verse;
+  const shownVerse = alternate && getVerses(scriptureLocale).includes(alternate) ? alternate : verse;
   const shuffleVerse = () => {
     const choices = getVerses(scriptureLocale).filter((v) => v.reference !== shownVerse.reference);
     if (!choices.length) return;

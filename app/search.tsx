@@ -37,7 +37,7 @@ export default function Search() {
 function SearchContent() {
   const t = useTheme();
   const artwork = useArtwork();
-  const { t: tr } = useT();
+  const { t: tr, locale } = useT();
   const scriptureLocale = useScriptureLocale();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
@@ -54,7 +54,7 @@ function SearchContent() {
   const index = current?.index ?? null;
   const indexError = current?.error ?? false;
   const testamentStart = newTestamentStart(bible.map((book) => book.code));
-  const [oldTestament, newTestament] = testamentLabels(scriptureLocale);
+  const [oldTestament, newTestament] = testamentLabels(locale);
 
   useEffect(() => {
     const id = setTimeout(() => setQ(query.trim()), 220);

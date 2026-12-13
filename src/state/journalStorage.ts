@@ -1,3 +1,4 @@
+import { validateJournal } from './persistedData';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AESEncryptionKey, AESSealedData, aesDecryptAsync, aesEncryptAsync } from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
@@ -62,18 +63,18 @@ export const journalStorage: StateStorage = Platform.OS === 'web' ? safePersistS
       }
       if (stored.startsWith(PREFIX)) {
         const value = await unseal(stored);
-        JSON.parse(value);
+        validateJournal(JSON.parse(value));
         clearUnreadableStorage(name);
         return value;
       }
-      JSON.parse(stored);
+      validateJournal(JSON.parse(stored));
       const encrypted = await seal(stored);
       await AsyncStorage.setItem(name, encrypted);
       clearUnreadableStorage(name);
       return stored;
-    } catch (error) {
+    } catch {
       markUnreadableStorage(name);
-      reportError(error, 'journal storage read or migration');
+      reportError(new Error('Journal unavailable'), 'journal storage read or migration');
       return null;
     }
   }),

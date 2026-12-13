@@ -137,7 +137,7 @@ function Reader({ bible }: { bible: FullBook[] }) {
     };
   }, [bIdx, cIdx]);
   const testamentStart = newTestamentStart(bible.map((bookItem) => bookItem.code));
-  const [oldTestament, newTestament] = testamentLabels(scriptureLocale);
+  const [oldTestament, newTestament] = testamentLabels(locale);
   const visibleBooks = bible
     .map((item, index) => ({ item, index }))
     .filter(({ item }) => item.name.toLocaleLowerCase(scriptureLocale).includes(bookQuery.trim().toLocaleLowerCase(scriptureLocale)));
@@ -416,7 +416,7 @@ function Reader({ bible }: { bible: FullBook[] }) {
           const ref = `${bk.name} ${cIdx + 1}:${item[0]}`;
           const open = (returnFocusHandle?: number) => {
             if (returnFocusHandle) setVerseReturnFocus(returnFocusHandle);
-            setSelected({ code: bk.code, chapter: cIdx, verse: item[0], ref, text: item[1] });
+            setSelected({ index, code: bk.code, chapter: cIdx, verse: item[0], ref, text: item[1] });
           };
           // long-press is the quick path: highlight (or un-highlight) in place,
           // no menu. A short tap opens the full action sheet.

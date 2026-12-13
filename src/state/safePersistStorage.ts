@@ -1,3 +1,4 @@
+import { decodePersisted } from './persistedData';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { StateStorage } from 'zustand/middleware';
 import { reportError } from '@/lib/reportError';
@@ -28,10 +29,15 @@ export const safePersistStorage: StateStorage = {
     }
     if (value === null) return null;
     try {
-      JSON.parse(value);
-      return value;
+      const decoded = decodePersisted(name, value);
+      if (decoded.backup) {
+        // Keep one local recovery copy before allowing a repaired store to write.
+        const recovery = 'lumen-recovery:' + name;
+        if (await AsyncStorage.getItem(recovery) === null) await AsyncStorage.setItem(recovery, value);
+      }
+      return decoded.value;
     } catch {
-      await AsyncStorage.removeItem(name).catch(() => {});
+      unreadableKeys.add(name);
       return null;
     }
   },

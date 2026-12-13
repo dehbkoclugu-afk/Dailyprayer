@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Screen } from '@/components/Screen';
 import { useTheme } from '@/hooks/useTheme';
@@ -22,15 +22,9 @@ import {
 } from '@/i18n/scripture';
 import { useUserStore } from '@/state/useUserStore';
 import { goBack } from '@/lib/navigation';
-import { reportError } from '@/lib/reportError';
-import {
-  installBiblePack,
-  listInstalledBiblePacks,
-  loadInstalledBiblePack,
-  removeInstalledBiblePack,
-} from '@/services/biblePacks';
+import { useBibleDownload } from '@/hooks/useBibleDownload';
+import { listInstalledBiblePacks } from '@/services/biblePacks';
 import { fetchBiblePackManifest, releaseMap } from '@/services/biblePackRegistry';
-import { registerDownloadedBiblePack } from '@/data/bibleFull';
 import type { BiblePackRelease } from '@/data/biblePack';
 
 const candidates = new Set<string>(RELEASE_CANDIDATE_SCRIPTURE_LOCALE_TAGS);
@@ -48,10 +42,7 @@ export default function ScriptureLanguage() {
     () => new Set<GlobalLocaleTag>(BUNDLED_SCRIPTURE_LOCALES),
   );
   const [releases, setReleases] = useState<Map<GlobalLocaleTag, BiblePackRelease>>(new Map());
-  const [downloading, setDownloading] = useState<GlobalLocaleTag | null>(null);
-  const [progress, setProgress] = useState(0);
-  const downloadController = useRef<AbortController | null>(null);
-  useEffect(() => () => downloadController.current?.abort(), []);
+  const { download, downloading, progress, cancel } = useBibleDownload();
 
   const selected = effectiveScriptureLocale;
 
@@ -72,59 +63,14 @@ export default function ScriptureLanguage() {
     return () => { active = false; };
   }, []);
 
-  const choose = async (
-    tag: GlobalLocaleTag,
-    preference: GlobalLocaleTag | 'system' = tag,
-  ) => {
+  const choose = (tag: GlobalLocaleTag, preference: GlobalLocaleTag | 'system' = tag) => {
     if (downloading) return;
-    try {
-      // The reading position is stored by canonical book code, so switching to
-      // an edition with a different canon keeps the user's place (or falls back
-      // to the first book when the edition lacks it) — no reset needed here.
-      if (isBundledScriptureLocale(tag)) {
-        setScriptureLocale(preference);
-        goBack();
-        return;
-      }
-
-      let pack = null;
-      if (installed.has(tag)) {
-        try {
-          pack = await loadInstalledBiblePack(tag);
-        } catch {
-          await removeInstalledBiblePack(tag);
-          setInstalled((current) => {
-            const next = new Set(current);
-            next.delete(tag);
-            return next;
-          });
-        }
-      }
-      if (!pack) {
-        const release = releases.get(tag);
-        if (!release) {
-          Alert.alert(tr('profile.scriptureLanguage'), tr('scripture.downloadUnavailable'));
-          return;
-        }
-        setProgress(0);
-        setDownloading(tag);
-        const controller = new AbortController();
-        downloadController.current = controller;
-        pack = await installBiblePack(release, setProgress, controller.signal);
-        setInstalled((current) => new Set<GlobalLocaleTag>([...current, tag]));
-      }
-
-      registerDownloadedBiblePack(pack);
+    const select = () => {
       setScriptureLocale(preference);
       goBack();
-    } catch (error) {
-      if (downloadController.current?.signal.aborted) return;
-      reportError(error, 'bible-pack-install');
-      Alert.alert(tr('profile.scriptureLanguage'), tr('scripture.downloadUnavailable'));
-    } finally {
-      downloadController.current = null;
-      setDownloading(null);
-    }
+    };
+    if (isBundledScriptureLocale(tag)) select();
+    else void download(tag, select);
   };
 
   const autoSelected = scriptureLocale === 'system';
@@ -226,7 +172,7 @@ export default function ScriptureLanguage() {
                   <Text style={{ ...ty.captionRegular, color: t.inkFaint, fontVariant: ['tabular-nums'] }}>
                     {Math.round(progress * 100)}%
                   </Text>
-                  <Pressable onPress={() => downloadController.current?.abort()} accessibilityRole="button" accessibilityLabel={tr('profile.cancel')}>
+                  <Pressable onPress={cancel} accessibilityRole="button" accessibilityLabel={tr('profile.cancel')}>
                     <Text style={{ ...ty.captionRegular, color: t.gold }}>{tr('profile.cancel')}</Text>
                   </Pressable>
                 </View>

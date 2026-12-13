@@ -1,3 +1,4 @@
+import { registerDownloadedVersePack } from './downloadedVersePool.ts';
 import type { GlobalLocaleTag } from '@/i18n/globalLanguageCatalog';
 import type { BiblePack } from '@/data/biblePack';
 import { bookName } from '@/data/bibleMeta';
@@ -113,6 +114,7 @@ export function getBookName(locale: GlobalLocaleTag, code: string): string {
 
 /** Register a checksum + schema validated offline pack for synchronous reader use. */
 export function registerDownloadedBiblePack(pack: BiblePack): void {
+  registerDownloadedVersePack(pack);
   downloaded[pack.locale] = {
     credit: pack.credit,
     books: pack.books,

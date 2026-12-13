@@ -20,10 +20,12 @@ import { toast } from '@/state/useToastStore';
 import { useT } from '@/i18n';
 import { getReaderAccessibilityCopy } from '@/i18n/readerAccessibility';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
-import { highlightKey } from '@/data/bibleNav';
+import { highlightKey, legacyVerseRef } from '@/data/bibleNav';
 import { truncate } from '@/lib/text';
 
+
 export interface SelectedVerse {
+  index: number;
   /** canonical book code */
   code: string;
   /** 0-based chapter index */
@@ -68,8 +70,8 @@ export function VerseActionSheet({
 
   const hKey = highlightKey(verse.code, verse.chapter, verse.verse);
   const activeColor = marks[hKey];
-  const bookmarked = bookmarks.some(
-    (m) => m.code === verse.code && m.chapter === verse.chapter && m.verse === verse.verse,
+  const bookmarked = bookmarks.find(
+    (m) => m.code === verse.code && m.chapter === verse.chapter && (m.verse === verse.verse || m.verse === legacyVerseRef(verse.index)),
   );
 
   const tap = () => Haptics.selectionAsync().catch(() => {});
@@ -85,7 +87,7 @@ export function VerseActionSheet({
     const on = toggleBookmark({
       code: verse.code,
       chapter: verse.chapter,
-      verse: verse.verse,
+      verse: bookmarked?.verse ?? verse.verse,
       ref: verse.ref,
       preview: preview(verse.text, 90),
     });
@@ -278,7 +280,7 @@ export function VerseActionSheet({
 
           {/* actions */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg }}>
-            {action('bookmark', bookmarked ? tr('verse.bookmarked') : tr('verse.bookmark'), onBookmark, bookmarked)}
+            {action('bookmark', bookmarked ? tr('verse.bookmarked') : tr('verse.bookmark'), onBookmark, !!bookmarked)}
             {action('copy-outline', tr('verse.copy'), onCopy)}
             {action('share-outline', tr('verse.share'), onShare)}
             {action('create-outline', tr('verse.saveJournal'), onSaveJournal)}

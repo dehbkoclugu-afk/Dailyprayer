@@ -5,7 +5,7 @@ import { __reset as resetSecrets } from '../../test/mocks/expoSecureStore.ts';
 import { clearJournalStorageForReset, journalStorage } from './journalStorage.ts';
 
 const name = 'lumen-journal';
-const oldValue = JSON.stringify({ state: { entries: [{ text: 'private prayer' }] }, version: 1 });
+const oldValue = JSON.stringify({ state: { entries: [{ id: 'a', day: '2026-01-01', kind: 'gratitude', createdAt: 1, text: 'private prayer' }] }, version: 1 });
 
 test('migrates plaintext journal without losing the entry', async () => {
   resetSecrets();

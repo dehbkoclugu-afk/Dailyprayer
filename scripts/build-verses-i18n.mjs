@@ -195,6 +195,7 @@ const header = `/**
  * GENERATED — rebuild with scripts/build-verses-i18n.mjs; edit the reference
  * list in scripts/curated-refs.mjs, not this file.
  */
+import { getDownloadedVerses } from './downloadedVersePool.ts';
 import type { GlobalLocaleTag } from '@/i18n/globalLanguageCatalog';
 
 type BundledVerseLocale = 'en' | 'tr' | 'es' | 'pt' | 'fr' | 'de';
@@ -226,6 +227,8 @@ const BUNDLED_VERSE_LOCALES = new Set<string>(['en', 'tr', 'es', 'pt', 'fr', 'de
 
 /** The daily-verse pool with text + reference in the given locale (cached). */
 export function getVerses(locale: GlobalLocaleTag): DailyVerse[] {
+  const installed = getDownloadedVerses(locale);
+  if (installed) return installed;
   const sourceLocale: BundledVerseLocale = BUNDLED_VERSE_LOCALES.has(locale)
     ? (locale as BundledVerseLocale)
     : 'en';
@@ -238,4 +241,5 @@ export function getVerses(locale: GlobalLocaleTag): DailyVerse[] {
 `;
 if (interleaved.length < 365) throw new Error('Incomplete daily verse pool');
 writeFileSync(DIR + 'verses.ts', header);
+await import('./generate-downloaded-verse-index.mjs');
 console.log(`Wrote ${interleaved.length} verses -> verses.ts`);

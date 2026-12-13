@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { subscribeToEditions } from '@/data/bibleFull';
+import { useMemo, useSyncExternalStore } from 'react';
 import { addDays } from '@/lib/dates';
 import { readingForDate } from '@/lib/dailyReading';
 import { getVerses } from '@/data/verses';
@@ -11,8 +12,9 @@ export function useDailyContent() {
   const { locale } = useT();
   const scriptureLocale = useScriptureLocale();
   const now = useNow();
+  const snapshot = () => getVerses(scriptureLocale);
+  const verses = useSyncExternalStore(subscribeToEditions, snapshot, snapshot);
   return useMemo(() => {
-    const verses = getVerses(scriptureLocale);
     const devotionals = getDevotionals(locale);
     const tomorrow = addDays(now, 1);
     return {
@@ -20,5 +22,5 @@ export function useDailyContent() {
       ...readingForDate(now, verses, devotionals),
       tomorrow: { date: tomorrow, ...readingForDate(tomorrow, verses, devotionals) },
     };
-  }, [locale, now, scriptureLocale]);
+  }, [locale, now, verses]);
 }

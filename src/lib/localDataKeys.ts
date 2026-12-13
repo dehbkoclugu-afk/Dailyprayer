@@ -12,5 +12,6 @@ const LOCAL_USER_DATA_KEYS = new Set([
 ]);
 
 export function selectLocalUserDataKeys(keys: readonly string[]): string[] {
-  return keys.filter((key) => LOCAL_USER_DATA_KEYS.has(key) || key.startsWith('lumen-player-'));
+  return keys.filter((key) => LOCAL_USER_DATA_KEYS.has(key) || key.startsWith('lumen-player-')
+    || key.startsWith('lumen-recovery:'));
 }

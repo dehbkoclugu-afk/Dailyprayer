@@ -1,9 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { safePersistStorage } from '@/state/safePersistStorage';
-import { bookMeta } from '@/data/bibleMeta';
-import { legacyVerseRef } from '@/data/bibleNav';
-
 export interface Bookmark {
   /** canonical book code, e.g. "JHN" */
   code: string;
@@ -60,28 +57,10 @@ export const useBookmarkStore = create<BookmarkState>()(
     }),
     {
       name: 'lumen-bookmarks',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => safePersistStorage),
-      // v0 addressed bookmarks by book/verse array indices.
-      migrate: (persisted, version) => {
-        const value = (persisted ?? {}) as { bookmarks?: unknown };
-        const list = Array.isArray(value.bookmarks) ? value.bookmarks : [];
-        if (version !== 0) return { bookmarks: list as Bookmark[] };
-        const bookmarks = list.flatMap((item) => {
-          const old = item as { book?: number; chapter?: number; verse?: number; ref?: string; preview?: string; createdAt?: number };
-          const code = typeof old.book === 'number' ? bookMeta[old.book]?.code : undefined;
-          if (!code || typeof old.chapter !== 'number' || typeof old.verse !== 'number') return [];
-          return [{
-            code,
-            chapter: old.chapter,
-            verse: legacyVerseRef(old.verse),
-            ref: old.ref ?? '',
-            preview: old.preview ?? '',
-            createdAt: old.createdAt ?? 0,
-          }];
-        });
-        return { bookmarks };
-      },
+      // safePersistStorage normalizes both numeric and labelled records before migration.
+      migrate: (saved) => saved as Pick<BookmarkState, 'bookmarks'>,
     },
   ),
 );
